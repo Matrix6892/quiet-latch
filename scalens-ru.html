@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scalens — Quiet Latch · Одна и та же ошибка больше не сработает дважды</title>
+<meta name="description" content="Scalens (v2) строит базу ошибок и сильных ходов именно под ваши модели и задачи, согласует продукт до кода, изолирует исполнителей в git worktree и проверяет результат другой моделью.">
+<link rel="alternate" hreflang="en" href="scalens.html">
+<link rel="alternate" hreflang="ru" href="scalens-ru.html">
+<style>
+:root{
+  --canvas:#F3F1EB;--bay:#EAE7DF;--surface:#FAF9F5;--rule:#D6D1C6;--rule-dark:#BCB6A9;
+  --ink:#141517;--ink-2:#33363C;--muted:#5A5E66;--orange:#E04F1D;--orange-text:#A83715;
+  --green:#13653E;--wash:#E5F3EC;--hot:#FCECE6;
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1060px;color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--canvas);color:var(--ink)}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,pre,figure{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--orange-text);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:2px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+.top{border-bottom:1px solid var(--rule-dark);background:var(--canvas)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;flex-wrap:wrap}
+.crumb{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--sans)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--canvas),0 0 0 3px var(--ink)}
+.ver{font:600 11px/1 var(--mono);padding:3px 6px;border:1px solid var(--ink);background:var(--bay)}
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nav a{color:var(--ink-2);text-decoration:none;font:500 14px/1 var(--sans)}
+.nav a:hover{color:var(--orange-text)}
+.lang{display:inline-flex;border:1px solid var(--ink);background:var(--bay);padding:2px;gap:2px;font:600 11px/1 var(--mono)}
+.lang a,.lang span{padding:4px 7px;text-decoration:none;color:var(--muted)}
+.lang .cur{background:var(--ink);color:var(--surface)}
+
+.sec{padding:48px 0;border-bottom:1px solid var(--rule)}
+.hero{padding:40px 0 46px;border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:center}
+.contract{font:500 13px/1.45 var(--sans);color:var(--muted);border-left:2px solid var(--orange);padding-left:11px;margin-bottom:16px;max-width:46ch}
+h1{font:700 clamp(29px,4vw,44px)/1.08 var(--sans);letter-spacing:-.032em;margin-bottom:14px;text-wrap:balance}
+h2{font:700 clamp(21px,2.7vw,28px)/1.18 var(--sans);letter-spacing:-.022em;margin-bottom:8px}
+h3{font:700 17px/1.3 var(--sans)}
+.lead{font-size:17px;line-height:1.56;color:var(--ink-2);max-width:46ch}
+.sub{font-size:15px;line-height:1.58;color:var(--muted);max-width:62ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-art{border:1px solid var(--ink);background:var(--surface);box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.hero-art img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.key{
+  border:1px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--ink);
+  font:600 12px/1 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:10px 14px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.key:hover{background:#FFF;color:var(--ink)}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.key.primary{background:var(--orange);color:#FFF}
+.key.primary:hover{background:#CB4416;color:#FFF}
+.key.sm{padding:6px 10px;font-size:11px;box-shadow:0 2px 0 var(--ink)}
+.key.copied{background:var(--green);color:#FFF}
+
+.motion-box{
+  margin-top:22px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--ink);
+  padding:14px 16px;
+}
+.motion-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.motion-head span{font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.motion-box canvas{width:100%;height:auto;aspect-ratio:960/142;display:block;border:1px solid var(--rule);background:var(--canvas)}
+.beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.beat{border:1px solid var(--rule-dark);background:var(--surface);padding:16px 18px}
+.beat b{display:block;font:600 11px/1 var(--mono);color:var(--orange-text);text-transform:uppercase;margin-bottom:6px}
+.beat p{font-size:14.5px;line-height:1.52;color:var(--ink-2);margin-top:4px}
+.scope{margin-top:16px;font-size:13.5px;color:var(--muted);max-width:72ch}
+
+details.ask{border:1px solid var(--rule-dark);background:var(--surface);margin-top:12px}
+details.ask.featured{border-color:var(--ink);box-shadow:0 3px 0 var(--ink);margin-top:20px}
+details.ask summary{
+  list-style:none;cursor:pointer;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font:600 15px/1.35 var(--sans);color:var(--ink);
+}
+details.ask summary::-webkit-details-marker{display:none}
+details.ask summary .plus{font:600 12px/1 var(--mono);color:var(--orange-text);white-space:nowrap}
+details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--bay)}
+.ask-body{padding:16px 18px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.ask-body p + p{margin-top:10px}
+.ask-body code{font-size:.87em;background:var(--bay);padding:1px 5px;border:1px solid var(--rule)}
+.cli{background:var(--ink);color:var(--surface);padding:12px 14px;font:400 12.5px/1.6 var(--mono);overflow-x:auto;margin-top:10px}
+.step-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+.rig{border:1px solid var(--ink);background:var(--surface)}
+.rig-ctl{display:flex;align-items:stretch;border-bottom:1px solid var(--ink);background:var(--bay);flex-wrap:wrap}
+.ctl-cell{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 14px;border-right:1px solid var(--rule-dark)}
+.label{font:600 10px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rocker{display:grid;grid-template-columns:104px 108px;padding:3px;border:1px solid var(--ink);background:var(--ink);gap:3px}
+.rocker span{display:block;padding:8px 0;text-align:center;font:600 11px/1 var(--mono);text-transform:uppercase;color:#A8A69E}
+.rocker[aria-checked="true"] .rk-on{background:var(--surface);color:var(--ink);transform:translateY(1px)}
+.rocker[aria-checked="false"] .rk-off{background:var(--orange);color:#FFF;transform:translateY(1px)}
+.detents{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 12px;align-content:center}
+.detents .label{grid-column:1 / -1}
+.det{
+  padding:8px 9px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 2px 0 var(--ink);
+  font:600 11px/1.25 var(--mono);text-align:left;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.det[aria-selected="true"]{background:var(--ink);color:var(--surface);transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+.stage-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.dialogue{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:11px 14px;border:1px solid var(--rule-dark);background:var(--canvas);font-size:14px;line-height:1.52}
+.msg.root{background:var(--surface);border-color:var(--ink)}
+.msg.warn{background:var(--hot);border-color:var(--orange)}
+.msg small{display:block;font:600 10.5px/1.2 var(--mono);text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.outcome{padding:18px 20px;background:var(--bay);border-left:1px solid var(--ink);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.badge{display:inline-block;width:fit-content;padding:4px 8px;font:700 11px/1 var(--mono);text-transform:uppercase;color:#FFF;background:var(--green)}
+.badge.bad{background:var(--orange)}
+.outcome p{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+
+.foot{padding:26px 0 40px;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero-grid,.beats{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .stage-body{grid-template-columns:1fr}
+  .outcome{border-left:0;border-top:1px solid var(--ink)}
+  .detents{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .sec,.hero{padding:34px 0}
+  .ctl-cell{flex:1;border-right:0;border-bottom:1px solid var(--rule-dark)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="crumb">
+      <span class="dot" aria-hidden="true"></span>
+      <a href="ru.html">Quiet Latch</a>
+      <span style="color:var(--rule-dark)">/</span>
+      <span>Scalens</span>
+      <span class="ver">v2</span>
+    </div>
+    <nav class="nav" aria-label="Навигация">
+      <a href="#how">Идея</a>
+      <a href="#try">Сравнить</a>
+      <a href="#details">Подробности</a>
+      <a href="ru.html#licensing">Лицензия</a>
+      <div class="lang" role="navigation" aria-label="Язык">
+        <a href="scalens.html" lang="en" hreflang="en">EN</a>
+        <span class="cur" aria-current="page">RU</span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="contract">Сначала — образ и польза за три секунды. Сравнение шагов, MCP/CLI и команды запуска откроются по вашему клику.</p>
+      <h1>Одна и та же ошибка больше не сработает дважды.</h1>
+      <p class="lead">
+        Когда одна модель управляет другой, опыт обычно сгорает с концом чата. Scalens накапливает базу ошибок и сильных ходов именно под ваши модели и задачи — чтобы каждый следующий запуск шёл чище и точнее.
+      </p>
+      <div class="actions">
+        <button type="button" class="key primary" id="openTry">Сравнить с обычным /plan ↓</button>
+        <button type="button" class="key" id="openInstall">Команды проверки</button>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/illu-scalens.jpg" alt="Картотека Scalens запоминает ошибку оранжевой карточкой, и следующий маршрут спокойно обходит ловушку к зелёной галочке">
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2>Опыт остаётся в вашей картотеке, а не в закрытом чате</h2>
+    <p class="sub">Поймали сбой один раз — Scalens записывает класс ошибки и проверяемый приём, чтобы ваши агенты обходили эту ловушку в будущих задачах.</p>
+
+    <div class="motion-box">
+      <div class="motion-head">
+        <span>Живая схема · 24 кадра/с · фиксация ошибки и обход без повтора</span>
+        <button type="button" class="key sm" id="animToggle">Пауза</button>
+      </div>
+      <canvas id="scalensAnim" width="960" height="142" role="img" aria-label="Анимация Scalens: первый проход натыкается на ловушку и сохраняет карточку в картотеку памяти, а второй проход плавно обходит отмеченную ошибку до зелёной галочки"></canvas>
+    </div>
+
+    <div class="beats">
+      <div class="beat">
+        <b>01 · База под ваши модели</b>
+        <h3>Память ошибок и сильных ходов</h3>
+        <p>Доказанные классы сбоев и удачные ходы копятся именно для вашей связки моделей и задач (<code>memory record</code> / <code>compress</code>).</p>
+      </div>
+      <div class="beat">
+        <b>02 · Согласование до кода</b>
+        <h3>Вежливое «да» не запускает работу</h3>
+        <p>Ведущая модель (Root) сначала согласует с вами настоящий вариант продукта и замораживает короткий бриф.</p>
+      </div>
+      <div class="beat">
+        <b>03 · Изоляция и чужое QA</b>
+        <h3>Квитанции вместо веры на слово</h3>
+        <p>Исполнители работают в отдельных git worktree, а готовую правку проверяет другая модель до вашей приёмки.</p>
+      </div>
+    </div>
+
+    <p class="scope">
+      Rust&#8209;контур (CLI и встроенный MCP&#8209;сервер) отвечает за изоляцию копий, устойчивые ID задач и квитанции проверки — модели и harness'ы остаются сменными.
+    </p>
+  </div>
+</section>
+
+<section class="sec" id="try">
+  <div class="wrap">
+    <h2>Сравнить Scalens с обычным /plan — по желанию</h2>
+    <p class="sub">Раскройте стенд, чтобы пройти три реальных шага и сравнить, как ведёт себя задача с Scalens и без него.</p>
+
+    <details class="ask featured" id="rigDrawer">
+      <summary><span>Открыть интерактивный разбор (Scalens v2 против обычного /plan)</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body" style="padding:0">
+        <div class="rig">
+          <div class="rig-ctl">
+            <div class="ctl-cell">
+              <span class="label">Подход</span>
+              <button type="button" class="rocker" id="modeBtn" role="switch" aria-checked="true">
+                <span class="rk-on">Scalens v2</span>
+                <span class="rk-off">Обычный /plan</span>
+              </button>
+            </div>
+            <div class="detents" id="detents" role="tablist">
+              <span class="label">Пройдите три шага реальной задачи</span>
+              <button type="button" class="det" role="tab" data-idx="0" aria-selected="true">01 · Согласование</button>
+              <button type="button" class="det" role="tab" data-idx="1" aria-selected="false">02 · Изоляция</button>
+              <button type="button" class="det" role="tab" data-idx="2" aria-selected="false">03 · QA и память</button>
+            </div>
+          </div>
+
+          <div class="stage-body">
+            <div class="dialogue" id="dialogue"></div>
+            <div class="outcome">
+              <span class="badge" id="outBadge">Контроль включён</span>
+              <h3 id="outTitle"></h3>
+              <p id="outDesc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="details">
+  <div class="wrap">
+    <h2>Техподробности — только по запросу</h2>
+    <p class="sub">Раскрывайте только то, что интересно проверить.</p>
+
+    <details class="ask">
+      <summary><span>Что работает сегодня, а что ещё в плане</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p><strong>Уже работает:</strong> Rust CLI и встроенный MCP&#8209;сервер, проверка брифов (<code>scalens-v2 brief lint</code>), изоляция git worktree и границ записи, устойчивые локальные <code>job_id</code>, квитанции с моделью, исходом и временем, ограниченный локальный маршрут <code>p00</code> до проверенного локального коммита и память классов ошибок и сильных ходов (<code>memory record</code> / <code>memory compress</code>).</p>
+        <p><strong>Пока не автоматически:</strong> полный удалённый Git/PR&#8209;автопилот, маршрутизация между хостами и автоматическое продвижение промптов — в плане; финальная приёмка и push/PR остаются за Root и пользователем.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Встроенный MCP&#8209;сервер, CLI и кросс&#8209;модельное QA</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p>Оркестратору <strong>MCP</strong> нужен по делу: ведущий агент (в Claude Code, Codex или T3 Code) запускает изолированных исполнителей, продолжает долгие задачи после разрыва и читает квитанции через структурированные вызовы.</p>
+        <p>Модели и harness'ы остаются сменными адаптерами. Результат одной линейки моделей проверяет независимый ревьюер до финальной приёмки Root.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Оркестраторы агентов уже есть — зачем мы написали Scalens</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p>Большинство фреймворков просто запускают десять чатов параллельно — умножая галлюцинации, конфликты файлов и счёт за токены, пока модели сами себе ставят пятёрки и забывают уроки в следующем чате.</p>
+        <p>Scalens отдаёт Rust всё, что не должно зависеть от убедительности модели: барьер согласования до кода, право одного писателя на ресурс, изоляцию копий, квитанции и живую память проверенных уроков под ваши модели.</p>
+      </div>
+    </details>
+
+    <details class="ask" id="install">
+      <summary><span>Команды проверки и подключение навыка</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <div class="step-row"><strong>Проверка окружения, моделей и брифа</strong><button type="button" class="key sm" data-copy="scalens doctor&#10;scalens models status&#10;scalens-v2 brief lint brief.md">Скопировать</button></div>
+        <pre class="cli">scalens doctor
+scalens models status
+scalens-v2 brief lint brief.md</pre>
+        <p style="margin-top:10px">В Claude Code, Codex или T3 Code подключите навык <code>scalens</code> (<code>$scalens</code>) — Root сам поведёт задачу через согласование, замороженный бриф, независимое QA и запись уроков в память.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><a href="ru.html">← Все инструменты Quiet Latch</a> · Scalens v2</span>
+    <span>Бесплатно для некоммерческого (без переиспользования кода) · <a href="ru.html#licensing">Коммерческая лицензия</a> · <a href="scalens.html" lang="en">EN</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+window.addEventListener('load',function(){ setTimeout(function(){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); },50); });
+
+document.getElementById('openTry').addEventListener('click',function(){
+  var d=document.getElementById('rigDrawer'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('openInstall').addEventListener('click',function(){
+  var d=document.getElementById('install'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* 24-fps Scalens learn-once bypass-forever animation */
+var cv=document.getElementById('scalensAnim'), ctx=cv&&cv.getContext?cv.getContext('2d'):null;
+var running=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var frame=78, lastTs=0, FPS_MS=1000/24;
+function drawAnim(f){
+  if(!ctx) return;
+  var w=cv.width, h=cv.height, p=(f%120)/120;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#FAF9F5'; ctx.fillRect(0,0,w,h);
+
+  /* Memory card-index box on left */
+  ctx.fillStyle='#EAE7DF'; ctx.fillRect(18,16,204,110); ctx.strokeStyle='#141517'; ctx.lineWidth=1.6; ctx.strokeRect(18,16,204,110);
+  ctx.fillStyle='#141517'; ctx.font='700 10.5px monospace'; ctx.fillText('КАРТОТЕКА SCALENS',32,35);
+  ctx.fillStyle='#5A5E66'; ctx.font='600 10px monospace'; ctx.fillText('Ошибки + сильные ходы',32,51);
+  /* Filed cards inside cabinet */
+  ctx.fillStyle='#FAF9F5'; ctx.fillRect(32,64,174,20); ctx.strokeRect(32,64,174,20);
+  ctx.fillStyle='#13653E'; ctx.fillText('+ Сильный ход #12',40,78);
+  var cardFiled = p >= 0.36;
+  ctx.fillStyle = cardFiled ? '#FCECE6' : '#F3F1EB';
+  ctx.fillRect(32,92,174,22); ctx.strokeStyle = cardFiled ? '#E04F1D' : '#BCB6A9'; ctx.strokeRect(32,92,174,22);
+  ctx.fillStyle = cardFiled ? '#A83715' : '#5A5E66';
+  ctx.fillText(cardFiled ? '! Ошибка запомнена' : '… ожидание прохода',40,106);
+
+  /* Stage canvas on right */
+  ctx.fillStyle='#5A5E66'; ctx.font='600 10px monospace';
+  ctx.fillText('ПРОХОД 1 (ПУНКТИР) → КАРТОЧКА → ПРОХОД 2+ (ЗЕЛЁНЫЙ ОБХОД)', 266, 22);
+
+  /* Pass 1 dashed straight line into trap */
+  ctx.strokeStyle='#BCB6A9'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(274,98); ctx.lineTo(548,98); ctx.stroke(); ctx.setLineDash([]);
+
+  /* Flagged orange pitfall */
+  ctx.fillStyle='#E04F1D'; ctx.beginPath(); ctx.arc(548,98,13,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#FFF'; ctx.font='700 13px monospace'; ctx.fillText('!',544,103);
+
+  /* Smooth green bypass arc over the pitfall */
+  ctx.strokeStyle='#13653E'; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.moveTo(274,98); ctx.quadraticCurveTo(548,18,826,88); ctx.stroke();
+
+  /* Green goal badge */
+  ctx.fillStyle='#E5F3EC'; ctx.fillRect(838,58,104,58); ctx.strokeStyle='#13653E'; ctx.lineWidth=2; ctx.strokeRect(838,58,104,58);
+  ctx.fillStyle='#13653E'; ctx.font='700 11px monospace'; ctx.fillText('ГОТОВО',866,83);
+  ctx.font='600 10px monospace'; ctx.fillText('БЕЗ ПОВТОРА',854,100);
+
+  if(p < 0.36){
+    var u = p / 0.36, x = 274 + u * 260;
+    ctx.fillStyle='#141517'; ctx.beginPath(); ctx.arc(x,98,6,0,Math.PI*2); ctx.fill();
+  } else if(p < 0.48){
+    var c = (p - 0.36) / 0.12;
+    var cx = 548 - c * 360, cy = 98 + Math.sin(c * Math.PI) * -28;
+    ctx.fillStyle='#E04F1D'; ctx.fillRect(cx - 10, cy - 7, 20, 14);
+  } else {
+    var v = (p - 0.48) / 0.52;
+    var qx = (1-v)*(1-v)*274 + 2*(1-v)*v*548 + v*v*826;
+    var qy = (1-v)*(1-v)*98 + 2*(1-v)*v*18 + v*v*88;
+    ctx.fillStyle='#141517'; ctx.beginPath(); ctx.arc(qx,qy,6.5,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#FAF9F5'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+}
+function tick(ts){
+  if(running && ts - lastTs >= FPS_MS){ lastTs = ts; frame++; drawAnim(frame); }
+  if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+}
+drawAnim(frame);
+if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+var tog=document.getElementById('animToggle');
+tog.textContent=running?'Пауза':'Пуск';
+tog.addEventListener('click',function(){ running=!running; this.textContent=running?'Пауза':'Пуск'; });
+
+var STAGES=[
+  {
+    sc:[
+      {cls:'root',who:'Root (согласование продукта)',txt:'До кода покажу два варианта: А — всё хранится только локально; Б — облачная синхронизация и аккаунты. Что нужно и что точно лишнее?'},
+      {cls:'',who:'Пользователь',txt:'Да, норм.'},
+      {cls:'root',who:'Барьер Scalens',txt:'Пауза: одиночное «да» не показывает выбранный вариант. Уточните А или Б (или поправьте сценарий), и тогда начнём.'}
+    ],
+    scBadge:'Неверный продукт остановлен',scTitle:'Вежливое «да» не запускает лишнюю разработку',scDesc:'Root переводит скрытые решения на язык последствий и ждёт содержательного выбора до старта кода.',
+    us:[
+      {cls:'',who:'Обычный /plan',txt:'План: OAuth2 + PostgreSQL + Redis + GraphQL federation + multi-tenant RBAC. Начинаем?'},
+      {cls:'',who:'Уставший пользователь',txt:'Ага, делай.'},
+      {cls:'warn',who:'Агент',txt:'Пишет 14 файлов сложного облачного бэкенда, который вам не был нужен…'}
+    ],
+    usBadge:'Долг понимания',usTitle:'Быстро строит не тот продукт',usDesc:'Обычное планирование принимает вежливый кивок за согласие со всеми десятью скрытыми решениями.'
+  },
+  {
+    sc:[
+      {cls:'root',who:'Root → Замороженный бриф',txt:'Исполнитель трогает только `crates/parser/`. Проверка: `cargo test -p parser`. Рабочее место: отдельный git worktree.'},
+      {cls:'root',who:'Worker',txt:'Сначала формулирует понимание задачи и ожидаемый результат, потом правит код в своей изолированной копии.'}
+    ],
+    scBadge:'Один писатель · Изоляция',scTitle:'Исполнители не ломают вашу рабочую копию',scDesc:'Rust контролирует изоляцию worktree, границы записи и устойчивые ID задач.',
+    us:[
+      {cls:'warn',who:'Параллельные агенты',txt:'Агент А правит `Cargo.toml`, пока агент Б делает `git checkout` в той же папке. Рабочее дерево испорчено.'}
+    ],
+    usBadge:'Конфликт файлов',usTitle:'Агенты перезаписывают друг друга',usDesc:'Без изоляции и чётких границ параллельные агенты мешают друг другу и угадывают приоритеты.'
+  },
+  {
+    sc:[
+      {cls:'root',who:'Независимое QA другой моделью',txt:'Читает зафиксированный diff, находит пограничный сбой с воспроизводимым тестом.'},
+      {cls:'root',who:'Приёмка Root + память',txt:'Проверяет правку тестом, сохраняет квитанцию и записывает класс ошибки и сильный ход в базу под ваши модели (`memory record`).'}
+    ],
+    scBadge:'Квитанция + база опыта',scTitle:'Урок остаётся с вами навсегда',scDesc:'Самопроверка исполнителя не заменяет приёмку. Доказанные ошибки и сильные ходы попадают в вашу базу и не повторяются.',
+    us:[
+      {cls:'warn',who:'Тот же агент в новом чате',txt:'«Я проверил свой код — всё идеально!» Через неделю другой чат наступает ровно на те же грабли.'}
+    ],
+    usBadge:'Потеря опыта',usTitle:'Одни и те же грабли в каждом чате',usDesc:'Без независимого QA и общей памяти моделей уроки исчезают, как только вы закрываете окно чата.'
+  }
+];
+var st={idx:0,sc:true};
+function render(){
+  var s=STAGES[st.idx], msgs=st.sc?s.sc:s.us;
+  document.getElementById('modeBtn').setAttribute('aria-checked',String(st.sc));
+  document.querySelectorAll('#detents .det').forEach(function(b,i){ b.setAttribute('aria-selected',String(i===st.idx)); });
+  document.getElementById('dialogue').innerHTML=msgs.map(function(m){ return '<div class="msg '+m.cls+'"><small>'+m.who+'</small>'+m.txt+'</div>'; }).join('');
+  var b=document.getElementById('outBadge');
+  b.textContent=st.sc?s.scBadge:s.usBadge;
+  b.className=st.sc?'badge':'badge bad';
+  document.getElementById('outTitle').textContent=st.sc?s.scTitle:s.usTitle;
+  document.getElementById('outDesc').textContent=st.sc?s.scDesc:s.usDesc;
+}
+document.getElementById('modeBtn').addEventListener('click',function(){ st.sc=!st.sc; render(); });
+document.getElementById('detents').addEventListener('click',function(e){ var b=e.target.closest('.det'); if(b){ st.idx=Number(b.dataset.idx); render(); } });
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-copy]'); if(!b) return; var t=b.getAttribute('data-copy'), o=b.textContent; if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ b.classList.add('copied'); b.textContent='Скопировано'; setTimeout(function(){ b.classList.remove('copied'); b.textContent=o; },1600); },function(){}); });
+render();
+})();
+</script>
+</body>
+</html>

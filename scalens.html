@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scalens — Quiet Latch · The same mistake never works twice</title>
+<meta name="description" content="Scalens (v2) builds a living memory of mistakes and strong moves tailored to your models and tasks, enforces upfront product alignment, isolates workers in git worktrees, and requires cross-model QA.">
+<link rel="alternate" hreflang="en" href="scalens.html">
+<link rel="alternate" hreflang="ru" href="scalens-ru.html">
+<style>
+:root{
+  --canvas:#F3F1EB;--bay:#EAE7DF;--surface:#FAF9F5;--rule:#D6D1C6;--rule-dark:#BCB6A9;
+  --ink:#141517;--ink-2:#33363C;--muted:#5A5E66;--orange:#E04F1D;--orange-text:#A83715;
+  --green:#13653E;--wash:#E5F3EC;--hot:#FCECE6;
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1060px;color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--canvas);color:var(--ink)}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,pre,figure{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--orange-text);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:2px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+.top{border-bottom:1px solid var(--rule-dark);background:var(--canvas)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;flex-wrap:wrap}
+.crumb{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--sans)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--canvas),0 0 0 3px var(--ink)}
+.ver{font:600 11px/1 var(--mono);padding:3px 6px;border:1px solid var(--ink);background:var(--bay)}
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nav a{color:var(--ink-2);text-decoration:none;font:500 14px/1 var(--sans)}
+.nav a:hover{color:var(--orange-text)}
+.lang{display:inline-flex;border:1px solid var(--ink);background:var(--bay);padding:2px;gap:2px;font:600 11px/1 var(--mono)}
+.lang a,.lang span{padding:4px 7px;text-decoration:none;color:var(--muted)}
+.lang .cur{background:var(--ink);color:var(--surface)}
+
+.sec{padding:48px 0;border-bottom:1px solid var(--rule)}
+.hero{padding:40px 0 46px;border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:center}
+.contract{font:500 13px/1.45 var(--sans);color:var(--muted);border-left:2px solid var(--orange);padding-left:11px;margin-bottom:16px;max-width:46ch}
+h1{font:700 clamp(29px,4vw,44px)/1.08 var(--sans);letter-spacing:-.032em;margin-bottom:14px;text-wrap:balance}
+h2{font:700 clamp(21px,2.7vw,28px)/1.18 var(--sans);letter-spacing:-.022em;margin-bottom:8px}
+h3{font:700 17px/1.3 var(--sans)}
+.lead{font-size:17px;line-height:1.56;color:var(--ink-2);max-width:46ch}
+.sub{font-size:15px;line-height:1.58;color:var(--muted);max-width:62ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-art{border:1px solid var(--ink);background:var(--surface);box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.hero-art img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.key{
+  border:1px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--ink);
+  font:600 12px/1 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:10px 14px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.key:hover{background:#FFF;color:var(--ink)}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.key.primary{background:var(--orange);color:#FFF}
+.key.primary:hover{background:#CB4416;color:#FFF}
+.key.sm{padding:6px 10px;font-size:11px;box-shadow:0 2px 0 var(--ink)}
+.key.copied{background:var(--green);color:#FFF}
+
+.motion-box{
+  margin-top:22px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--ink);
+  padding:14px 16px;
+}
+.motion-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.motion-head span{font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.motion-box canvas{width:100%;height:auto;aspect-ratio:960/142;display:block;border:1px solid var(--rule);background:var(--canvas)}
+.beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.beat{border:1px solid var(--rule-dark);background:var(--surface);padding:16px 18px}
+.beat b{display:block;font:600 11px/1 var(--mono);color:var(--orange-text);text-transform:uppercase;margin-bottom:6px}
+.beat p{font-size:14.5px;line-height:1.52;color:var(--ink-2);margin-top:4px}
+.scope{margin-top:16px;font-size:13.5px;color:var(--muted);max-width:72ch}
+
+details.ask{border:1px solid var(--rule-dark);background:var(--surface);margin-top:12px}
+details.ask.featured{border-color:var(--ink);box-shadow:0 3px 0 var(--ink);margin-top:20px}
+details.ask summary{
+  list-style:none;cursor:pointer;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font:600 15px/1.35 var(--sans);color:var(--ink);
+}
+details.ask summary::-webkit-details-marker{display:none}
+details.ask summary .plus{font:600 12px/1 var(--mono);color:var(--orange-text);white-space:nowrap}
+details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--bay)}
+.ask-body{padding:16px 18px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.ask-body p + p{margin-top:10px}
+.ask-body code{font-size:.87em;background:var(--bay);padding:1px 5px;border:1px solid var(--rule)}
+.cli{background:var(--ink);color:var(--surface);padding:12px 14px;font:400 12.5px/1.6 var(--mono);overflow-x:auto;margin-top:10px}
+.step-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+.rig{border:1px solid var(--ink);background:var(--surface)}
+.rig-ctl{display:flex;align-items:stretch;border-bottom:1px solid var(--ink);background:var(--bay);flex-wrap:wrap}
+.ctl-cell{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 14px;border-right:1px solid var(--rule-dark)}
+.label{font:600 10px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rocker{display:grid;grid-template-columns:104px 108px;padding:3px;border:1px solid var(--ink);background:var(--ink);gap:3px}
+.rocker span{display:block;padding:8px 0;text-align:center;font:600 11px/1 var(--mono);text-transform:uppercase;color:#A8A69E}
+.rocker[aria-checked="true"] .rk-on{background:var(--surface);color:var(--ink);transform:translateY(1px)}
+.rocker[aria-checked="false"] .rk-off{background:var(--orange);color:#FFF;transform:translateY(1px)}
+.detents{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 12px;align-content:center}
+.detents .label{grid-column:1 / -1}
+.det{
+  padding:8px 9px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 2px 0 var(--ink);
+  font:600 11px/1.25 var(--mono);text-align:left;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.det[aria-selected="true"]{background:var(--ink);color:var(--surface);transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+.stage-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.dialogue{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:11px 14px;border:1px solid var(--rule-dark);background:var(--canvas);font-size:14px;line-height:1.52}
+.msg.root{background:var(--surface);border-color:var(--ink)}
+.msg.warn{background:var(--hot);border-color:var(--orange)}
+.msg small{display:block;font:600 10.5px/1.2 var(--mono);text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.outcome{padding:18px 20px;background:var(--bay);border-left:1px solid var(--ink);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.badge{display:inline-block;width:fit-content;padding:4px 8px;font:700 11px/1 var(--mono);text-transform:uppercase;color:#FFF;background:var(--green)}
+.badge.bad{background:var(--orange)}
+.outcome p{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+
+.foot{padding:26px 0 40px;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero-grid,.beats{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .stage-body{grid-template-columns:1fr}
+  .outcome{border-left:0;border-top:1px solid var(--ink)}
+  .detents{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .sec,.hero{padding:34px 0}
+  .ctl-cell{flex:1;border-right:0;border-bottom:1px solid var(--rule-dark)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="crumb">
+      <span class="dot" aria-hidden="true"></span>
+      <a href="index.html">Quiet Latch</a>
+      <span style="color:var(--rule-dark)">/</span>
+      <span>Scalens</span>
+      <span class="ver">v2</span>
+    </div>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#how">Idea</a>
+      <a href="#try">Compare</a>
+      <a href="#details">Details</a>
+      <a href="index.html#licensing">License</a>
+      <div class="lang" role="navigation" aria-label="Language">
+        <span class="cur" aria-current="page">EN</span>
+        <a href="scalens-ru.html" lang="ru" hreflang="ru">RU</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="contract">Picture and outcome in three seconds. Interactive walkthroughs, MCP/CLI details, and check commands open only when you click.</p>
+      <h1>The same mistake never works twice.</h1>
+      <p class="lead">
+        When one model manages another, hard-won lessons normally vanish when the chat ends. Scalens builds a living memory of mistakes and strong moves tailored to your models and tasks — so every next run gets cleaner.
+      </p>
+      <div class="actions">
+        <button type="button" class="key primary" id="openTry">Compare with /plan ↓</button>
+        <button type="button" class="key" id="openInstall">Quick check commands</button>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/illu-scalens.jpg" alt="Mechanical card-index cabinet filing an orange mistake card while a smooth green route arcs cleanly past the pitfall to a green checkmark">
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2>Lessons stay in your index, not in a closed chat</h2>
+    <p class="sub">Hit a trap once — Scalens files the failure class and winning move so your agents glide past it on every future task.</p>
+
+    <div class="motion-box">
+      <div class="motion-head">
+        <span>Live diagram · 24 fps · file the mistake once, bypass it forever</span>
+        <button type="button" class="key sm" id="animToggle">Pause</button>
+      </div>
+      <canvas id="scalensAnim" width="960" height="142" role="img" aria-label="Scalens 24fps animation: Pass 1 hits a red trap and files a warning card into the local index, then Pass 2 arcs smoothly around the trap to a green Clean Pass badge"></canvas>
+    </div>
+
+    <div class="beats">
+      <div class="beat">
+        <b>01 · Tailored to your models</b>
+        <h3>Memory of mistakes &amp; wins</h3>
+        <p>Proven failure classes and strong moves accumulate for your specific model mix and tasks (<code>memory record</code> / <code>compress</code>).</p>
+      </div>
+      <div class="beat">
+        <b>02 · Align before coding</b>
+        <h3>A bare "yes" doesn't start work</h3>
+        <p>A Root coordinator surfaces real product choices first and freezes a tight brief before code begins.</p>
+      </div>
+      <div class="beat">
+        <b>03 · Isolation &amp; cross-model QA</b>
+        <h3>Receipts instead of self-praise</h3>
+        <p>Workers edit inside isolated git worktrees, and another model reviews the diff with receipts before handback.</p>
+      </div>
+    </div>
+
+    <p class="scope">
+      A Rust runtime (CLI + built-in MCP server) enforces worktree isolation, durable job IDs, and verification receipts — models and harnesses stay swappable.
+    </p>
+  </div>
+</section>
+
+<section class="sec" id="try">
+  <div class="wrap">
+    <h2>Compare Scalens against plain /plan — on demand</h2>
+    <p class="sub">Expand the walkthrough to step through three everyday delegation stages with and without Scalens.</p>
+
+    <details class="ask featured" id="rigDrawer">
+      <summary><span>Open interactive walkthrough (Scalens v2 vs plain /plan)</span><span class="plus">Open +</span></summary>
+      <div class="ask-body" style="padding:0">
+        <div class="rig">
+          <div class="rig-ctl">
+            <div class="ctl-cell">
+              <span class="label">Workflow</span>
+              <button type="button" class="rocker" id="modeBtn" role="switch" aria-checked="true">
+                <span class="rk-on">Scalens v2</span>
+                <span class="rk-off">Plain /plan</span>
+              </button>
+            </div>
+            <div class="detents" id="detents" role="tablist">
+              <span class="label">Step through three stages of a real task</span>
+              <button type="button" class="det" role="tab" data-idx="0" aria-selected="true">01 · Alignment</button>
+              <button type="button" class="det" role="tab" data-idx="1" aria-selected="false">02 · Isolation</button>
+              <button type="button" class="det" role="tab" data-idx="2" aria-selected="false">03 · QA &amp; memory</button>
+            </div>
+          </div>
+
+          <div class="stage-body">
+            <div class="dialogue" id="dialogue"></div>
+            <div class="outcome">
+              <span class="badge" id="outBadge">Control active</span>
+              <h3 id="outTitle"></h3>
+              <p id="outDesc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="details">
+  <div class="wrap">
+    <h2>Technical details — on demand</h2>
+    <p class="sub">Expand only what you want to verify.</p>
+
+    <details class="ask">
+      <summary><span>What works today vs what is still on the roadmap</span><span class="plus">Open +</span></summary>
+      <div class="ask-body">
+        <p><strong>Working today:</strong> Rust CLI and built-in MCP server, brief linting (<code>scalens-v2 brief lint</code>), isolated git worktrees and write scopes, durable local <code>job_id</code> tracking, receipts with model/outcome/timing, bounded local <code>p00</code> delivery to a verified local commit, and failure-class &amp; winning-move memory (<code>memory record</code> / <code>memory compress</code>).</p>
+        <p><strong>Still planned:</strong> full unattended remote Git/PR autopilot, cross-host routing, and automatic prompt promotion remain on the roadmap; final acceptance and push/PR stay with Root and you.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Built-in MCP server, CLI, and cross-model QA</span><span class="plus">Open +</span></summary>
+      <div class="ask-body">
+        <p>An orchestrator genuinely benefits from <strong>MCP</strong>: your lead agent (in Claude Code, Codex, or T3 Code) launches isolated workers, resumes long runs after disconnects, and inspects structured receipts directly.</p>
+        <p>Models and harnesses stay replaceable adapters. Work from one model family is reviewed by an independent model before Root accepts it.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Agent orchestrators already exist — why we built Scalens</span><span class="plus">Open +</span></summary>
+      <div class="ask-body">
+        <p>Most frameworks just spawn ten parallel chats — multiplying hallucinations, file conflicts, and token bills while models grade their own homework and forget every lesson next session.</p>
+        <p>Scalens puts Rust in charge of everything that must not depend on model persuasion: upfront product alignment, single-writer ownership, worktree isolation, receipts, and persistent memory tailored to your models.</p>
+      </div>
+    </details>
+
+    <details class="ask" id="install">
+      <summary><span>Quick check commands and skill setup</span><span class="plus">Open +</span></summary>
+      <div class="ask-body">
+        <div class="step-row"><strong>Check environment, models, and a brief</strong><button type="button" class="key sm" data-copy="scalens doctor&#10;scalens models status&#10;scalens-v2 brief lint brief.md">Copy</button></div>
+        <pre class="cli">scalens doctor
+scalens models status
+scalens-v2 brief lint brief.md</pre>
+        <p style="margin-top:10px">Enable the <code>scalens</code> skill (<code>$scalens</code>) in Claude Code, Codex, or T3 Code so Root guides tasks through alignment, frozen briefs, independent QA, and memory recording.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><a href="index.html">← All Quiet Latch tools</a> · Scalens v2</span>
+    <span>Free for non-commercial use (no code reuse) · <a href="index.html#licensing">Commercial license</a> · <a href="scalens-ru.html" lang="ru">RU</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+window.addEventListener('load',function(){ setTimeout(function(){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); },50); });
+
+document.getElementById('openTry').addEventListener('click',function(){
+  var d=document.getElementById('rigDrawer'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('openInstall').addEventListener('click',function(){
+  var d=document.getElementById('install'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* 24-fps Scalens learn-once bypass-forever animation */
+var cv=document.getElementById('scalensAnim'), ctx=cv&&cv.getContext?cv.getContext('2d'):null;
+var running=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var frame=78, lastTs=0, FPS_MS=1000/24;
+function drawAnim(f){
+  if(!ctx) return;
+  var w=cv.width, h=cv.height, p=(f%120)/120;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#FAF9F5'; ctx.fillRect(0,0,w,h);
+
+  ctx.fillStyle='#EAE7DF'; ctx.fillRect(18,16,204,110); ctx.strokeStyle='#141517'; ctx.lineWidth=1.6; ctx.strokeRect(18,16,204,110);
+  ctx.fillStyle='#141517'; ctx.font='700 10.5px monospace'; ctx.fillText('SCALENS INDEX',32,35);
+  ctx.fillStyle='#5A5E66'; ctx.font='600 10px monospace'; ctx.fillText('Mistakes + strong moves',32,51);
+  ctx.fillStyle='#FAF9F5'; ctx.fillRect(32,64,174,20); ctx.strokeRect(32,64,174,20);
+  ctx.fillStyle='#13653E'; ctx.fillText('+ Winning move #12',40,78);
+  var cardFiled = p >= 0.36;
+  ctx.fillStyle = cardFiled ? '#FCECE6' : '#F3F1EB';
+  ctx.fillRect(32,92,174,22); ctx.strokeStyle = cardFiled ? '#E04F1D' : '#BCB6A9'; ctx.strokeRect(32,92,174,22);
+  ctx.fillStyle = cardFiled ? '#A83715' : '#5A5E66';
+  ctx.fillText(cardFiled ? '! Failure class filed' : '… watching pass 1',40,106);
+
+  ctx.fillStyle='#5A5E66'; ctx.font='600 10px monospace';
+  ctx.fillText('PASS 1 (DASHED) → FILE LESSON → PASS 2+ (GREEN BYPASS)', 276, 22);
+
+  ctx.strokeStyle='#BCB6A9'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(274,98); ctx.lineTo(548,98); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle='#E04F1D'; ctx.beginPath(); ctx.arc(548,98,13,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#FFF'; ctx.font='700 13px monospace'; ctx.fillText('!',544,103);
+
+  ctx.strokeStyle='#13653E'; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.moveTo(274,98); ctx.quadraticCurveTo(548,18,826,88); ctx.stroke();
+
+  ctx.fillStyle='#E5F3EC'; ctx.fillRect(838,58,104,58); ctx.strokeStyle='#13653E'; ctx.lineWidth=2; ctx.strokeRect(838,58,104,58);
+  ctx.fillStyle='#13653E'; ctx.font='700 11px monospace'; ctx.fillText('CLEAN',869,83);
+  ctx.font='600 10px monospace'; ctx.fillText('NO REPEAT',858,100);
+
+  if(p < 0.36){
+    var u = p / 0.36, x = 274 + u * 260;
+    ctx.fillStyle='#141517'; ctx.beginPath(); ctx.arc(x,98,6,0,Math.PI*2); ctx.fill();
+  } else if(p < 0.48){
+    var c = (p - 0.36) / 0.12;
+    var cx = 548 - c * 360, cy = 98 + Math.sin(c * Math.PI) * -28;
+    ctx.fillStyle='#E04F1D'; ctx.fillRect(cx - 10, cy - 7, 20, 14);
+  } else {
+    var v = (p - 0.48) / 0.52;
+    var qx = (1-v)*(1-v)*274 + 2*(1-v)*v*548 + v*v*826;
+    var qy = (1-v)*(1-v)*98 + 2*(1-v)*v*18 + v*v*88;
+    ctx.fillStyle='#141517'; ctx.beginPath(); ctx.arc(qx,qy,6.5,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#FAF9F5'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+}
+function tick(ts){
+  if(running && ts - lastTs >= FPS_MS){ lastTs = ts; frame++; drawAnim(frame); }
+  if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+}
+drawAnim(frame);
+if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+var tog=document.getElementById('animToggle');
+tog.textContent=running?'Pause':'Play';
+tog.addEventListener('click',function(){ running=!running; this.textContent=running?'Pause':'Play'; });
+
+var STAGES=[
+  {
+    sc:[
+      {cls:'root',who:'Root (product alignment)',txt:'Before writing code, two real paths: A — local-only storage; B — cloud sync with user accounts. Which do we want, and what is explicitly out?'},
+      {cls:'',who:'User',txt:'Yes, sounds good.'},
+      {cls:'root',who:'Scalens gate',txt:'Paused: a bare "yes" does not pick A or B. Name your choice (or adjust the scenario), then we start.'}
+    ],
+    scBadge:'Wrong build stopped',scTitle:'A polite "yes" never kicks off the wrong build',scDesc:'Root translates hidden technical forks into clear product outcomes and waits for a real choice first.',
+    us:[
+      {cls:'',who:'Plain /plan',txt:'Plan: OAuth2 + PostgreSQL + Redis + GraphQL federation + multi-tenant RBAC. Proceed?'},
+      {cls:'',who:'Tired user',txt:'Yeah, go ahead.'},
+      {cls:'warn',who:'Agent',txt:'Writes 14 files of cloud backend infrastructure you never wanted…'}
+    ],
+    usBadge:'Alignment debt',usTitle:'Fast delivery of the wrong product',usDesc:'Plain planning treats a polite nod as approval for ten buried architectural assumptions.'
+  },
+  {
+    sc:[
+      {cls:'root',who:'Root → Frozen brief',txt:'Worker owns only `crates/parser/`. Gate: `cargo test -p parser`. Workspace: isolated git worktree.'},
+      {cls:'root',who:'Worker',txt:'States its understanding and expected result first, then edits inside its own isolated worktree.'}
+    ],
+    scBadge:'Single writer · Isolated',scTitle:'Workers never clobber your checkout',scDesc:'Rust enforces worktree isolation, write scopes, and durable job IDs.',
+    us:[
+      {cls:'warn',who:'Parallel agents',txt:'Agent A edits `Cargo.toml` while Agent B runs `git checkout` in the same folder. Working tree corrupted.'}
+    ],
+    usBadge:'File collision',usTitle:'Agents overwrite each other',usDesc:'Without isolation and explicit ownership, parallel agents collide and guess priorities.'
+  },
+  {
+    sc:[
+      {cls:'root',who:'Independent cross-model QA',txt:'Reviews the frozen diff on another model family and catches an edge-case failure with a repro test.'},
+      {cls:'root',who:'Root acceptance + memory',txt:'Verifies the fix, stores the receipt, and files the failure class and strong move into your model memory (`memory record`).'}
+    ],
+    scBadge:'Receipt + lasting memory',scTitle:'The lesson sticks across future chats',scDesc:'Self-review never substitutes for independent QA. Proven failures and strong moves feed your tailored memory.',
+    us:[
+      {cls:'warn',who:'Same agent in a new chat',txt:'"I reviewed my own code — production ready!" Next week a fresh chat hits the exact same bug again.'}
+    ],
+    usBadge:'Lost lessons',usTitle:'Same mistake repeated every chat',usDesc:'Without cross-model QA and persistent memory, every closed chat wipes out what your setup learned.'
+  }
+];
+var st={idx:0,sc:true};
+function render(){
+  var s=STAGES[st.idx], msgs=st.sc?s.sc:s.us;
+  document.getElementById('modeBtn').setAttribute('aria-checked',String(st.sc));
+  document.querySelectorAll('#detents .det').forEach(function(b,i){ b.setAttribute('aria-selected',String(i===st.idx)); });
+  document.getElementById('dialogue').innerHTML=msgs.map(function(m){ return '<div class="msg '+m.cls+'"><small>'+m.who+'</small>'+m.txt+'</div>'; }).join('');
+  var b=document.getElementById('outBadge');
+  b.textContent=st.sc?s.scBadge:s.usBadge;
+  b.className=st.sc?'badge':'badge bad';
+  document.getElementById('outTitle').textContent=st.sc?s.scTitle:s.usTitle;
+  document.getElementById('outDesc').textContent=st.sc?s.scDesc:s.usDesc;
+}
+document.getElementById('modeBtn').addEventListener('click',function(){ st.sc=!st.sc; render(); });
+document.getElementById('detents').addEventListener('click',function(e){ var b=e.target.closest('.det'); if(b){ st.idx=Number(b.dataset.idx); render(); } });
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-copy]'); if(!b) return; var t=b.getAttribute('data-copy'), o=b.textContent; if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ b.classList.add('copied'); b.textContent='Copied'; setTimeout(function(){ b.classList.remove('copied'); b.textContent=o; },1600); },function(){}); });
+render();
+})();
+</script>
+</body>
+</html>

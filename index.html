@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet Latch — Set it once. Work with AI calmly.</title>
+<meta name="description" content="Quiet Latch is a growing suite of local Rust tools for calm AI work: Broxy (talk relaxed, secrets stay on your desk), Fplint (Rust shaped for token-by-token AI), and Scalens (living memory of mistakes and winning moves for your models).">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="ru" href="ru.html">
+<style>
+:root{
+  --canvas:#F3F1EB;--bay:#EAE7DF;--surface:#FAF9F5;--rule:#D6D1C6;--rule-dark:#BCB6A9;
+  --ink:#141517;--ink-2:#33363C;--muted:#5A5E66;--orange:#E04F1D;--orange-text:#A83715;
+  --green:#13653E;--wash:#E5F3EC;
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1060px;color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--canvas);color:var(--ink)}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,pre,figure{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--orange-text);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:2px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+.top{border-bottom:1px solid var(--rule-dark);background:var(--canvas)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 17px/1 var(--sans);letter-spacing:-.025em}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--canvas),0 0 0 3px var(--ink)}
+.nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.nav a{color:var(--ink-2);text-decoration:none;font:500 14px/1 var(--sans)}
+.nav a:hover{color:var(--orange-text)}
+.lang{display:inline-flex;border:1px solid var(--ink);background:var(--bay);padding:2px;gap:2px;font:600 11px/1 var(--mono)}
+.lang a,.lang span{padding:4px 7px;text-decoration:none;color:var(--muted)}
+.lang .cur{background:var(--ink);color:var(--surface)}
+
+.sec{padding:52px 0;border-bottom:1px solid var(--rule)}
+.hero{padding:40px 0 48px;border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:center}
+.contract{font:500 13px/1.45 var(--sans);color:var(--muted);border-left:2px solid var(--orange);padding-left:11px;margin-bottom:18px;max-width:46ch}
+h1{font:700 clamp(32px,4.2vw,48px)/1.07 var(--sans);letter-spacing:-.034em;margin-bottom:14px;text-wrap:balance}
+h2{font:700 clamp(22px,2.8vw,30px)/1.18 var(--sans);letter-spacing:-.022em;margin-bottom:8px}
+h3{font:700 19px/1.25 var(--sans);letter-spacing:-.015em}
+.lead{font-size:17.5px;line-height:1.56;color:var(--ink-2);max-width:46ch}
+.sub{font-size:15.5px;line-height:1.56;color:var(--muted);max-width:60ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-art{border:1px solid var(--ink);background:var(--surface);box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.hero-art img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.key{
+  border:1px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--ink);
+  font:600 12px/1 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:11px 15px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.key:hover{background:#FFF;color:var(--ink)}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.key.primary{background:var(--orange);color:#FFF}
+.key.primary:hover{background:#CB4416;color:#FFF}
+.key.sm{padding:7px 11px;font-size:11.5px;box-shadow:0 2px 0 var(--ink)}
+.key.copied{background:var(--green);color:#FFF}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}
+.card{
+  border:1px solid var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--ink);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.card.future{
+  border-style:dashed;border-color:var(--rule-dark);background:var(--bay);box-shadow:none;
+  padding:28px;justify-content:center;gap:12px;
+}
+.card-art{border-bottom:1px solid var(--ink);background:var(--canvas);overflow:hidden}
+.card-art img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .25s ease}
+.card:hover .card-art img{transform:scale(1.02)}
+.card-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11px/1 var(--mono);color:var(--muted);text-transform:uppercase}
+.ver{padding:3px 7px;border:1px solid var(--rule-dark);background:var(--bay);color:var(--ink)}
+.slogan{font-size:16px;font-weight:600;color:var(--ink);line-height:1.4}
+.card-desc{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.note-tag{
+  display:inline-block;font:500 12.5px/1.4 var(--sans);color:var(--green);
+  background:var(--wash);padding:5px 9px;border-left:3px solid var(--green);
+}
+.card-foot{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.quiet-link{font:600 13.5px/1 var(--sans);color:var(--muted);text-decoration:none}
+.quiet-link:hover{color:var(--orange-text)}
+
+.kinetic-strip{
+  margin-top:26px;border:1px solid var(--ink);background:var(--surface);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;
+}
+.kinetic-strip canvas{width:100%;height:auto;aspect-ratio:900/78;display:block}
+
+.llm-box{
+  border:1px solid var(--ink);background:var(--surface);padding:22px;margin-top:20px;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:22px;align-items:center;
+}
+.llm-pre{background:var(--ink);color:var(--surface);padding:13px 15px;font:400 12.5px/1.6 var(--mono);white-space:pre-wrap;margin-top:8px}
+.llm-links{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+
+details.ask{border:1px solid var(--rule-dark);background:var(--surface);margin-top:10px}
+details.ask summary{
+  list-style:none;cursor:pointer;padding:13px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font:600 14.5px/1.35 var(--sans);color:var(--ink);
+}
+details.ask summary::-webkit-details-marker{display:none}
+details.ask summary .plus{font:600 12px/1 var(--mono);color:var(--orange-text);white-space:nowrap}
+details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--bay)}
+.ask-body{padding:15px 16px;font-size:14.5px;line-height:1.58;color:var(--ink-2)}
+.ask-body p + p{margin-top:9px}
+.ask-body code{font-size:.87em;background:var(--bay);padding:1px 5px;border:1px solid var(--rule)}
+
+.lic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.lic{border:1px solid var(--rule-dark);background:var(--surface);padding:20px 22px}
+.lic.paid{border-color:var(--ink);background:var(--bay)}
+.lic-tag{display:inline-block;font:600 11px/1 var(--mono);text-transform:uppercase;padding:3px 7px;margin-bottom:10px;border:1px solid var(--ink);background:var(--surface)}
+.lic.paid .lic-tag{background:var(--ink);color:var(--surface)}
+.lic p{font-size:14.5px;line-height:1.55;color:var(--ink-2);margin-top:7px}
+.lic ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.58;color:var(--ink-2)}
+
+.foot{padding:26px 0 42px;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero-grid,.cards,.llm-box,.lic-grid{grid-template-columns:1fr}
+  .kinetic-strip{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .sec,.hero{padding:34px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Quiet Latch</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#tools">Tools</a>
+      <a href="#for-llms">For your LLM</a>
+      <a href="#why">Why our own</a>
+      <a href="#licensing">License</a>
+      <div class="lang" role="navigation" aria-label="Language">
+        <span class="cur" aria-current="page">EN</span>
+        <a href="ru.html" lang="ru" hreflang="ru">RU</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="contract">Picture and plain benefit first. Code and technical details open only when you ask.</p>
+      <h1>Set it once. Work with AI calmly.</h1>
+      <p class="lead">
+        Three local tools so keys never leave your desk, Rust code lands clean on the first try, and your AI agents never step on the same mistake twice.
+      </p>
+      <div class="actions">
+        <a href="#tools" class="key primary">See the 3 tools ↓</a>
+        <button type="button" class="key" id="heroCopy">Ask my LLM</button>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/hero-bench.jpg" alt="Three calm tabletop instruments on a sunlit desk beside a mug: key filter, precision rail funnel, and memory card index">
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="tools">
+  <div class="wrap">
+    <h2>Instant calm, three ways — built to grow.</h2>
+    <p class="sub">
+      Like a microwave: you don’t need a lecture on megahertz. Put the task in, get a clean result out.
+    </p>
+
+    <div class="cards">
+      <article class="card">
+        <a class="card-art" href="broxy.html">
+          <img src="assets/illu-broxy.jpg" alt="Relaxed hand tapping Enter beside coffee as a glass filter traps keys on the desk and restores the safe address on return">
+        </a>
+        <div class="card-body">
+          <div class="card-meta"><span>01 · Relaxed AI chat</span><span class="ver">Broxy 0.2.7</span></div>
+          <h3>Broxy</h3>
+          <p class="slogan">Chat with AI relaxed. Keys and private IPs stay on your desk.</p>
+          <p class="card-desc">
+            Stop hand-scrubbing before Enter. Broxy quietly catches credentials before they leave your laptop and fills safe addresses back into the reply.
+          </p>
+          <div class="card-foot">
+            <a href="broxy.html" class="key sm primary">Open Broxy →</a>
+            <a href="https://github.com/Matrix6892/broxy" class="quiet-link">GitHub README</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="card-art" href="fplint.html">
+          <img src="assets/illu-fplint.jpg" alt="Tangled compiler errors funneling into one clean token-by-token straight rail">
+        </a>
+        <div class="card-body">
+          <div class="card-meta"><span>02 · Rust for token-by-token AI</span><span class="ver">Fplint 0.6.0</span></div>
+          <h3>Fplint</h3>
+          <p class="slogan">Languages were built for humans. AI thinks token by token.</p>
+          <p class="card-desc">
+            Fplint makes the most of how machines actually write code: shorter repair signals instead of compiler walls — aiming for less context, fewer mistakes, and higher quality.
+          </p>
+          <span class="note-tag">We welcome independent benchmarks, verification, and feedback.</span>
+          <div class="card-foot">
+            <a href="fplint.html" class="key sm primary">Open Fplint →</a>
+            <a href="https://github.com/Matrix6892/fplint" class="quiet-link">GitHub README</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="card-art" href="scalens.html">
+          <img src="assets/illu-scalens.jpg" alt="Mechanical card index filing a mistake marker while the next route glides smoothly past the flagged trap">
+        </a>
+        <div class="card-body">
+          <div class="card-meta"><span>03 · Living agent memory</span><span class="ver">Scalens v2</span></div>
+          <h3>Scalens</h3>
+          <p class="slogan">Never watch your AI make the same mistake twice.</p>
+          <p class="card-desc">
+            When one model drives another, lessons usually vanish when the chat ends. Scalens builds a living base of mistakes and winning moves for your exact models and tasks.
+          </p>
+          <div class="card-foot">
+            <a href="scalens.html" class="key sm primary">Open Scalens →</a>
+            <a href="https://github.com/Matrix6892/scalens" class="quiet-link">GitHub README</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card future">
+        <div class="card-meta"><span>04+ · Room to grow</span></div>
+        <h3>Built for more than three</h3>
+        <p class="card-desc">
+          Quiet Latch is an open-ended shelf for local AI instruments. Future tools join the same calm design, shared license, and single <code>llms.txt</code> brief.
+        </p>
+      </article>
+    </div>
+
+    <div class="kinetic-strip" aria-label="24fps live visual overview of all three tools">
+      <canvas id="hubAnim" width="900" height="78" role="img" aria-label="24fps animation showing Broxy key trap, Fplint token rail, and Scalens trap bypass"></canvas>
+      <button type="button" class="key sm" id="animToggle">Pause</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="for-llms">
+  <div class="wrap">
+    <h2>Let your own LLM explain and install it</h2>
+    <p class="sub">Paste this short prompt into ChatGPT, Claude, Cursor, or Codex — your assistant will read the brief and walk you through trying the best match.</p>
+    <div class="llm-box">
+      <div>
+        <span class="card-meta">Ready-to-paste prompt</span>
+        <pre class="llm-pre" id="llmPrompt">Read the Quiet Latch brief (llms.txt / llms-full.txt) and explain in plain words which tool — Broxy, Fplint, or Scalens — helps me first. Ask one question about my setup, then walk me through a safe local trial.</pre>
+      </div>
+      <div class="llm-links">
+        <button type="button" class="key primary" id="copyLlm">Copy prompt</button>
+        <a href="llms.txt">llms.txt (short) →</a>
+        <a href="llms-full.txt">llms-full.txt (full reference) →</a>
+      </div>
+    </div>
+
+    <details class="ask">
+      <summary><span>For tool builders: MCP, JSON, and agent skills</span><span class="plus">Open +</span></summary>
+      <div class="ask-body">
+        <p><strong>Shared across all tools:</strong> <code>llms.txt</code>, <code>llms-full.txt</code>, and <code>SKILL.md</code>.</p>
+        <p><strong>Scalens</strong> includes a built-in MCP server so a Root model delegates jobs and reads receipts. <strong>Fplint</strong> leads with fast CLI <code>--format json</code> and editor hooks. <strong>Broxy</strong> intentionally omits MCP on the proxy itself so an untrusted model never gets a handle on its own security filter.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="why">
+  <div class="wrap">
+    <h2>Similar tools already exist</h2>
+    <p class="sub">
+      We tried existing filters, linters, and orchestrators first. For daily work we wanted higher strictness, reliability, and local speed — so we wrote our own in Rust. Open any story if you’re curious.
+    </p>
+    <details class="ask">
+      <summary><span>Broxy: when a key splits across two network packets</span><span class="plus">Read +</span></summary>
+      <div class="ask-body"><p>Simple filters check each network chunk alone and miss a key cut in half. Broxy holds unfinished prefixes until the next bytes arrive, parses JSON escapes, and masks the full key — while filling safe IPs back into replies locally.</p></div>
+    </details>
+    <details class="ask">
+      <summary><span>Fplint: why compiler walls make AI agents loop</span><span class="plus">Read +</span></summary>
+      <div class="ask-body"><p>A 40-line Rust borrow cascade tempts agents to slap <code>.clone()</code> everywhere or silently alter public signatures. Fplint compresses diagnostics to ~160 tokens, guards sealed contracts, and verifies fixes with mutation checks.</p></div>
+    </details>
+    <details class="ask">
+      <summary><span>Scalens: why hard-won lessons shouldn’t vanish after one chat</span><span class="plus">Read +</span></summary>
+      <div class="ask-body"><p>When one model drives another without memory, the exact same pitfalls return tomorrow. Scalens aligns intent first, isolates Workers, checks diffs with an independent model, and stores proven mistakes and winning moves.</p></div>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="licensing">
+  <div class="wrap">
+    <h2>Simple, honest licensing</h2>
+    <p class="sub">Source-available so you can inspect every line. Free for non-commercial use; commercially licensed for business work to fund development.</p>
+    <div class="lic-grid">
+      <div class="lic">
+        <span class="lic-tag">Non-commercial · Free</span>
+        <h3>Personal projects &amp; learning</h3>
+        <ul>
+          <li>Full source visible on GitHub</li>
+          <li>Free local use for non-commercial work</li>
+          <li><strong>No code reuse:</strong> copying or embedding code into other software is not permitted</li>
+        </ul>
+      </div>
+      <div class="lic paid">
+        <span class="lic-tag">Commercial · Paid license</span>
+        <h3>Companies, teams &amp; client work</h3>
+        <ul>
+          <li>Business and paid client workflows require a commercial license</li>
+          <li>Directly funds ongoing development of Quiet Latch</li>
+          <li>Draft terms: <a href="github-kit/LICENSE-NONCOMMERCIAL.md">LICENSE-NONCOMMERCIAL.md</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><strong>Quiet Latch</strong> · Broxy 0.2.7 · Fplint 0.6.0 · Scalens v2</span>
+    <span><a href="llms.txt">llms.txt</a> · <a href="ru.html" lang="ru" hreflang="ru">По-русски (RU)</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+window.addEventListener('load',function(){ setTimeout(function(){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); },50); });
+
+function copyPrompt(btn){
+  var t=document.getElementById('llmPrompt').textContent, o=btn.textContent;
+  function ok(){ btn.classList.add('copied'); btn.textContent='Copied'; setTimeout(function(){ btn.classList.remove('copied'); btn.textContent=o; },1600); }
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,function(){});
+}
+document.getElementById('copyLlm').addEventListener('click',function(){ copyPrompt(this); });
+document.getElementById('heroCopy').addEventListener('click',function(){ copyPrompt(this); });
+
+var cv = document.getElementById('hubAnim');
+var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+var running = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var frame = 0, lastTs = 0, FPS_MS = 1000 / 24;
+
+function draw(f){
+  if(!ctx) return;
+  var w = cv.width, h = cv.height, t = (f % 96) / 96;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#FAF9F5'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = '#D6D1C6'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(300,8); ctx.lineTo(300,h-8); ctx.moveTo(600,8); ctx.lineTo(600,h-8); ctx.stroke();
+
+  ctx.fillStyle = '#5A5E66'; ctx.font = '600 10px monospace'; ctx.fillText('01 BROXY · KEY KEPT LOCAL', 14, 16);
+  ctx.strokeStyle = '#BCB6A9'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(20, 44); ctx.lineTo(276, 44); ctx.stroke();
+  ctx.strokeStyle = '#141517'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(128, 26, 36, 36);
+  ctx.fillStyle = 'rgba(224,79,29,0.14)'; ctx.fillRect(129, 27, 34, 34);
+  var bx = 20 + t * 240;
+  ctx.fillStyle = bx > 146 ? '#13653E' : '#141517';
+  ctx.fillRect(bx, 38, 18, 12);
+  if(t > 0.48){
+    var dropY = Math.min(54, 42 + (t - 0.48) * 50);
+    ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(146, dropY, 4.5, 0, Math.PI*2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(bx + 9, 44, 4, 0, Math.PI*2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#5A5E66'; ctx.fillText('02 FPLINT · TOKEN RAIL', 314, 16);
+  ctx.strokeStyle = '#141517'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(360,28); ctx.lineTo(404,40); ctx.lineTo(404,52); ctx.lineTo(360,64); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = '#E04F1D';
+  for(var i=0;i<3;i++){
+    var jx = 324 + ((f*2 + i*14) % 34), jy = 34 + ((i*11 + Math.sin(f/4+i)*6));
+    ctx.fillRect(jx, jy, 7, 7);
+  }
+  ctx.strokeStyle = '#141517'; ctx.beginPath(); ctx.moveTo(404,46); ctx.lineTo(582,46); ctx.stroke();
+  for(var k=0;k<5;k++){
+    var rx = 412 + ((k * 34 + f * 1.6) % 166);
+    ctx.fillStyle = k % 2 === 0 ? '#13653E' : '#EAE7DF';
+    ctx.fillRect(rx, 38, 14, 16);
+    ctx.strokeRect(rx, 38, 14, 16);
+  }
+
+  ctx.fillStyle = '#5A5E66'; ctx.fillText('03 SCALENS · NO REPEAT MISTAKE', 614, 16);
+  ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(740, 56, 7, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#13653E'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(628, 56); ctx.quadraticCurveTo(740, 16, 858, 52); ctx.stroke();
+  var u = t, qx = (1-u)*(1-u)*628 + 2*(1-u)*u*740 + u*u*858, qy = (1-u)*(1-u)*56 + 2*(1-u)*u*16 + u*u*52;
+  ctx.fillStyle = '#141517'; ctx.beginPath(); ctx.arc(qx, qy, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#13653E'; ctx.beginPath(); ctx.arc(868, 52, 8, 0, Math.PI*2); ctx.fill();
+}
+
+function tick(ts){
+  if(running && ts - lastTs >= FPS_MS){ lastTs = ts; frame++; draw(frame); }
+  if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+}
+frame = 64; draw(frame);
+if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+var tog = document.getElementById('animToggle');
+tog.textContent = running ? 'Pause' : 'Play';
+tog.addEventListener('click', function(){ running = !running; this.textContent = running ? 'Pause' : 'Play'; });
+})();
+</script>
+</body>
+</html>

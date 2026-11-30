@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broxy — Quiet Latch · Пишите в ИИ расслабленно, ключи и IP останутся дома</title>
+<meta name="description" content="Broxy (0.2.7) стоит локально между вашим ИИ-клиентом и моделью. Скрывает найденные ключи, пароли и приватные IP до отправки, а безопасные адреса возвращает в готовый ответ у вас на экране.">
+<link rel="alternate" hreflang="en" href="broxy.html">
+<link rel="alternate" hreflang="ru" href="broxy-ru.html">
+<style>
+:root{
+  --canvas:#F3F1EB;--bay:#EAE7DF;--surface:#FAF9F5;--rule:#D6D1C6;--rule-dark:#BCB6A9;
+  --ink:#141517;--ink-2:#33363C;--muted:#5A5E66;--orange:#E04F1D;--orange-text:#A83715;
+  --green:#13653E;--wash:#E5F3EC;--hot:#FCECE6;--warn-bg:#FBF1DF;
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1060px;color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--canvas);color:var(--ink)}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,pre,figure{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--orange-text);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:2px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+.top{border-bottom:1px solid var(--rule-dark);background:var(--canvas)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;flex-wrap:wrap}
+.crumb{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--sans)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--canvas),0 0 0 3px var(--ink)}
+.ver{font:600 11px/1 var(--mono);padding:3px 6px;border:1px solid var(--ink);background:var(--bay)}
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nav a{color:var(--ink-2);text-decoration:none;font:500 14px/1 var(--sans)}
+.nav a:hover{color:var(--orange-text)}
+.lang{display:inline-flex;border:1px solid var(--ink);background:var(--bay);padding:2px;gap:2px;font:600 11px/1 var(--mono)}
+.lang a,.lang span{padding:4px 7px;text-decoration:none;color:var(--muted)}
+.lang .cur{background:var(--ink);color:var(--surface)}
+
+/* Hero */
+.sec{padding:48px 0;border-bottom:1px solid var(--rule)}
+.hero{padding:40px 0 46px;border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:center}
+.contract{font:500 13px/1.45 var(--sans);color:var(--muted);border-left:2px solid var(--orange);padding-left:11px;margin-bottom:16px;max-width:46ch}
+h1{font:700 clamp(29px,4vw,44px)/1.08 var(--sans);letter-spacing:-.032em;margin-bottom:14px;text-wrap:balance}
+h2{font:700 clamp(21px,2.7vw,28px)/1.18 var(--sans);letter-spacing:-.022em;margin-bottom:8px}
+h3{font:700 17px/1.3 var(--sans)}
+.lead{font-size:17px;line-height:1.56;color:var(--ink-2);max-width:46ch}
+.sub{font-size:15px;line-height:1.58;color:var(--muted);max-width:60ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-art{border:1px solid var(--ink);background:var(--surface);box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.hero-art img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.key{
+  border:1px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--ink);
+  font:600 12px/1 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:10px 14px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.key:hover{background:#FFF;color:var(--ink)}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.key.primary{background:var(--orange);color:#FFF}
+.key.primary:hover{background:#CB4416;color:#FFF}
+.key.sm{padding:6px 10px;font-size:11px;box-shadow:0 2px 0 var(--ink)}
+.key.copied{background:var(--green);color:#FFF}
+
+/* 24-fps Live Motion Stage + 3 crisp points */
+.motion-box{
+  margin-top:22px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--ink);
+  padding:14px 16px;
+}
+.motion-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.motion-head span{font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.motion-box canvas{width:100%;height:auto;aspect-ratio:960/142;display:block;border:1px solid var(--rule);background:var(--canvas)}
+.beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.beat{border:1px solid var(--rule-dark);background:var(--surface);padding:16px 18px}
+.beat b{display:block;font:600 11px/1 var(--mono);color:var(--orange-text);text-transform:uppercase;margin-bottom:6px}
+.beat p{font-size:14.5px;line-height:1.52;color:var(--ink-2);margin-top:4px}
+.scope{margin-top:16px;font-size:13.5px;color:var(--muted);max-width:72ch}
+
+/* On-demand Drawers + Interactive Rig Drawer */
+details.ask{border:1px solid var(--rule-dark);background:var(--surface);margin-top:12px}
+details.ask.featured{border-color:var(--ink);box-shadow:0 3px 0 var(--ink);margin-top:20px}
+details.ask summary{
+  list-style:none;cursor:pointer;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font:600 15px/1.35 var(--sans);color:var(--ink);
+}
+details.ask summary::-webkit-details-marker{display:none}
+details.ask summary .plus{font:600 12px/1 var(--mono);color:var(--orange-text);white-space:nowrap}
+details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--bay)}
+.ask-body{padding:16px 18px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.ask-body p + p{margin-top:10px}
+.ask-body code{font-size:.87em;background:var(--bay);padding:1px 5px;border:1px solid var(--rule)}
+.cli{background:var(--ink);color:var(--surface);padding:12px 14px;font:400 12.5px/1.6 var(--mono);overflow-x:auto;margin-top:10px}
+.step-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+/* Interactive Braun Workbench (inside permission drawer) */
+.rig{border:1px solid var(--ink);background:var(--surface)}
+.rig.open{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+.rig-ctl{display:flex;align-items:stretch;border-bottom:1px solid var(--ink);background:var(--bay);flex-wrap:wrap}
+.ctl-cell{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 14px;border-right:1px solid var(--rule-dark)}
+.label{font:600 10px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rocker{display:grid;grid-template-columns:80px 88px;padding:3px;border:1px solid var(--ink);background:var(--ink);gap:3px}
+.rocker span{display:block;padding:8px 0;text-align:center;font:600 11px/1 var(--mono);text-transform:uppercase;color:#A8A69E}
+.rocker[aria-checked="true"] .rk-on{background:var(--surface);color:var(--ink);transform:translateY(1px)}
+.rocker[aria-checked="false"] .rk-off{background:var(--orange);color:#FFF;transform:translateY(1px)}
+.dial{display:flex;align-items:center;gap:10px;padding:8px 14px;border-right:1px solid var(--rule-dark)}
+.knob-box{position:relative;width:64px;height:58px;flex:none}
+.knob{
+  position:absolute;left:10px;top:11px;width:44px;height:44px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--ink);
+  box-shadow:inset 0 0 0 4px var(--bay),inset 0 0 0 5px var(--ink),0 3px 0 var(--ink);
+  cursor:grab;touch-action:none;
+}
+.knob i{position:absolute;inset:0;transform:rotate(var(--a,-90deg));transition:transform 80ms steps(3,end)}
+.knob i::after{content:"";position:absolute;left:calc(50% - 2px);top:3px;width:4px;height:16px;background:var(--orange)}
+.knob-box b{position:absolute;left:31px;top:33px;width:2px;height:5px;background:var(--ink);transform-origin:1px 0;transform:rotate(calc(var(--t) + 180deg)) translateY(26px)}
+.detents{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px;align-content:center}
+.detents .label{grid-column:1 / -1}
+.det{
+  padding:8px 9px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 2px 0 var(--ink);
+  font:600 11px/1.25 var(--mono);text-align:left;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.det[aria-selected="true"]{background:var(--ink);color:var(--surface);transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+.det.own{border-style:dashed}
+.det.own[aria-selected="true"]{border-style:solid}
+.scene-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 15px;border-bottom:1px solid var(--ink);font-size:14px}
+.beat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pane{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-right:1px solid var(--ink)}
+.pane:last-child{border-right:0}
+.pane-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:7px 14px;border-bottom:1px solid var(--rule-dark);background:var(--canvas);
+  font:600 11px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.05em;
+}
+.pane.p-wire{background:var(--bay)}
+.pane.p-wire .pane-head{background:var(--ink);color:var(--surface);border-bottom-color:var(--ink)}
+.rig.open .pane.p-wire{background:var(--hot)}
+.rig.open .pane.p-wire .pane-head{background:var(--orange);border-bottom-color:var(--orange)}
+.pane-body{
+  height:186px;overflow-y:auto;overflow-x:hidden;padding:13px 15px;
+  font:400 13px/1.62 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+textarea.pane-body{display:block;width:100%;border:0;resize:vertical;background:#FFF;box-shadow:inset 0 0 0 2px var(--orange);outline:0}
+.return-bar{
+  display:block;padding:9px 15px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+  background:var(--bay);font-size:13.5px;line-height:1.45;
+}
+.return-bar b{display:inline-block;margin-right:8px;padding:2px 6px;background:var(--ink);color:var(--surface);font:600 10.5px/1.2 var(--mono);text-transform:uppercase}
+.rig.open .return-bar{background:var(--hot)}
+.rig.open .return-bar b{background:var(--orange)}
+.rig-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 15px;border-top:1px solid var(--ink);background:var(--bay);font-size:12.5px;color:var(--muted)}
+.chip{display:inline;font:600 .92em/1.4 var(--mono);padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bar{background:var(--ink);color:#FF8B60}
+.clean-ref{background:var(--surface);color:var(--ink);border:1.5px solid var(--ink)}
+.back{background:var(--wash);color:var(--green);font-weight:700;border-bottom:2px solid var(--green)}
+.src-hl{background:var(--warn-bg);border-bottom:1.5px dashed var(--orange-text)}
+.leak{background:var(--orange);color:#FFF}
+
+.foot{padding:26px 0 40px;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero-grid,.beats{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .beat-grid{grid-template-columns:1fr}
+  .pane{border-right:0;border-bottom:1px solid var(--ink)}
+  .pane:last-child{border-bottom:0}
+  .pane-body{height:auto;max-height:230px}
+  .detents{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .sec,.hero{padding:34px 0}
+  .ctl-cell,.dial{flex:1;border-right:0;border-bottom:1px solid var(--rule-dark)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="crumb">
+      <span class="dot" aria-hidden="true"></span>
+      <a href="ru.html">Quiet Latch</a>
+      <span style="color:var(--rule-dark)">/</span>
+      <span>Broxy</span>
+      <span class="ver">0.2.7</span>
+    </div>
+    <nav class="nav" aria-label="Навигация">
+      <a href="#how">Как работает</a>
+      <a href="#try">Проверить</a>
+      <a href="#details">Подробности</a>
+      <a href="ru.html#licensing">Лицензия</a>
+      <div class="lang" role="navigation" aria-label="Язык">
+        <a href="broxy.html" lang="en" hreflang="en">EN</a>
+        <span class="cur" aria-current="page">RU</span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="contract">Сначала — образ и польза. Интерактивный стенд с кодом и команды установки ниже открываются по вашему клику.</p>
+      <h1>Пишите в ИИ всё расслабленно. Ключи и IP останутся на вашем столе.</h1>
+      <p class="lead">
+        Не нужно руками вычищать пароли и внутренние адреса перед нажатием <code>Enter</code>. Broxy тихо прячет найденные секреты до выхода в сеть, а безопасный адрес сам возвращает в готовый ответ у вас.
+      </p>
+      <div class="actions">
+        <button type="button" class="key primary" id="openTry">Попробовать на примере ↓</button>
+        <button type="button" class="key" id="openInstall">Команды установки</button>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/illu-broxy.jpg" alt="Расслабленная рука нажимает оранжевую клавишу Enter, локальный стеклянный фильтр задерживает ключи на столе и возвращает готовый ответ с зелёной галочкой">
+    </figure>
+  </div>
+</section>
+
+<!-- 24-FPS MOTION DIAGRAM + 3 PLAIN STEPS -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2>Что происходит за доли секунды</h2>
+    <p class="sub">Как фильтр на кране: нажимаете Enter, секрет оседает дома, а чистый ответ возвращается готовым к работе.</p>
+
+    <div class="motion-box">
+      <div class="motion-head">
+        <span>Живая схема · 24 кадра/с · локальная граница до облака</span>
+        <button type="button" class="key sm" id="animToggle">Пауза</button>
+      </div>
+      <canvas id="broxyAnim" width="960" height="142" role="img" aria-label="Анимация Broxy: запрос с ключом и адресом проходит через локальный фильтр, ключ остаётся в сейфе на столе, модель получает только метки, а безопасный адрес возвращается в ответ на вашем экране"></canvas>
+    </div>
+
+    <div class="beats">
+      <div class="beat">
+        <b>01 · Вы пишете как удобно</b>
+        <h3>Вставляете конфиг или лог целиком</h3>
+        <p>Больше не нужно пять минут менять адреса на <code>1.2.3.4</code> перед каждым вопросом.</p>
+      </div>
+      <div class="beat">
+        <b>02 · Секрет остаётся дома</b>
+        <h3>До выхода с компьютера</h3>
+        <p>Найденные ключи API, пароли и приватные IP заменяются на метки до отправки модели.</p>
+      </div>
+      <div class="beat">
+        <b>03 · Готовый ответ на экране</b>
+        <h3>Безопасный адрес вернётся сам</h3>
+        <p>Внутренний IP подставится обратно локально — а ключи и пароли останутся закрыты навсегда.</p>
+      </div>
+    </div>
+
+    <p class="scope">
+      Граница честная: защищает подключённых ИИ&#8209;клиентов и CLI&#8209;агентов (по умолчанию OpenAI, Anthropic, Gemini, xAI, DeepSeek, OpenRouter, OpenCode) на Linux и macOS (Windows через WSL). Обычные вкладки браузера и произвольные фамилии в тексте не трогает.
+    </p>
+  </div>
+</section>
+
+<!-- ON-DEMAND INTERACTIVE WORKBENCH -->
+<section class="sec" id="try">
+  <div class="wrap">
+    <h2>Попробовать на реальных текстах — по вашему желанию</h2>
+    <p class="sub">Стенд работает целиком в браузере на вымышленных данных: покрутите ручку, выключите фильтр или впишите свой тест.</p>
+
+    <details class="ask featured" id="rigDrawer">
+      <summary><span>Открыть интерактивный стенд Broxy (4 сценария + свой текст)</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body" style="padding:0">
+        <div class="rig" id="rig">
+          <div class="rig-ctl">
+            <div class="ctl-cell">
+              <span class="label">Фильтр</span>
+              <button type="button" class="rocker" id="airlock" role="switch" aria-checked="true">
+                <span class="rk-on">С Broxy</span>
+                <span class="rk-off">Без Broxy</span>
+              </button>
+            </div>
+            <div class="dial">
+              <div class="knob-box">
+                <b style="--t:-90deg"></b><b style="--t:-30deg"></b><b style="--t:30deg"></b><b style="--t:90deg"></b>
+                <div class="knob" id="knob" tabindex="0" role="slider" aria-label="Выбрать сценарий" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+                  <i id="knobNeedle"></i>
+                </div>
+              </div>
+              <span class="label" id="dialPos">01 / 04</span>
+            </div>
+            <div class="detents" id="detents" role="tablist">
+              <span class="label">Выберите ситуацию — или впишите вымышленный текст</span>
+              <button type="button" class="det" role="tab" data-idx="0" aria-selected="true">01 · Сменить VPN</button>
+              <button type="button" class="det" role="tab" data-idx="1" aria-selected="false">02 · Ключ в .env</button>
+              <button type="button" class="det" role="tab" data-idx="2" aria-selected="false">03 · SSH и фаервол</button>
+              <button type="button" class="det own" role="tab" data-idx="3" aria-selected="false">04 · Свой пример</button>
+            </div>
+          </div>
+
+          <div class="scene-strip">
+            <span id="sceneStory"></span>
+            <button type="button" class="key sm" id="editToggle">Изменить текст</button>
+          </div>
+
+          <div class="beat-grid">
+            <div class="pane">
+              <div class="pane-head"><span>01 · Вы пишете</span><span>На вашем ноутбуке</span></div>
+              <div class="pane-body" id="paneInput"></div>
+              <textarea class="pane-body" id="customArea" hidden spellcheck="false" aria-label="Свой вымышленный текст"></textarea>
+            </div>
+            <div class="pane p-wire">
+              <div class="pane-head"><span id="h2">02 · ИИ получает</span><span id="t2">Распознанное скрыто</span></div>
+              <div class="pane-body" id="paneWire"></div>
+            </div>
+          </div>
+
+          <div class="return-bar" id="returnBar"></div>
+
+          <div class="beat-grid">
+            <div class="pane">
+              <div class="pane-head"><span>03 · ИИ присылает назад</span><span id="t3">Только метки</span></div>
+              <div class="pane-body" id="paneAiRaw"></div>
+            </div>
+            <div class="pane">
+              <div class="pane-head"><span>04 · На вашем экране</span><span id="t4" style="color:var(--green)">Подставлено у вас</span></div>
+              <div class="pane-body" id="paneRestored"></div>
+            </div>
+          </div>
+
+          <div class="rig-foot">
+            <span><em class="chip clean-ref">env_*</em> Безопасный адрес (вернётся у вас) · <em class="chip bar">sec_*</em> Секрет (запечатан навсегда)</span>
+            <span>Макет в браузере · вымышленные данные · текст не покидает вкладку</span>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- DETAILS STRICTLY ON DEMAND -->
+<section class="sec" id="details">
+  <div class="wrap">
+    <h2>Техподробности — только по запросу</h2>
+    <p class="sub">Раскрывайте только то, что интересно проверить.</p>
+
+    <details class="ask">
+      <summary><span>Логи на 10&nbsp;000 строк и побитовая проверка SHA&#8209;256</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p>При запуске шумной сборки через <code>broxy run</code> Broxy держит до <strong>512&nbsp;КиБ вывода в ОЗУ демона</strong> (бюджет 32&nbsp;МиБ на сеанс, 30 минут — секреты не ложатся на диск) и отдаёт модели только сводку с реальными ошибками. На учебном логе из 10&nbsp;000 строк объём сократился с <strong>50&nbsp;014 до 120 токенов контекста</strong>, а ключ реестра из строки 212 остался дома.</p>
+        <p>Для архивов и настроек работают локальные <code>broxy verify-file</code>, <code>broxy diff</code> и <code>broxy validate &lt;json|yaml|toml|sql&gt;</code> — читают файлы блоками (проверено на 256&nbsp;МиБ при расходе ~5&nbsp;МиБ памяти) и называют точный первый сбитый бит.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Защита от опасных команд агента и откат файлов</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p>Broxy разбирает синтаксис Bash (<code>tree-sitter-bash</code>), а не ищет слова по шаблону: <code>echo "Не запускайте rm -rf /"</code> проходит спокойно, а <code>rm -rf "$HOME"</code> или замаскированный кавычками <code>r"m" -rf /</code> останавливается до запуска. На настроенных HTTPS&#8209;соединениях проверяются и потоковые вызовы инструментов OpenAI/Anthropic до передачи агенту.</p>
+        <p>Правила владельца нельзя ослабить флагами вроде <code>--no-ast</code> или <code>--disable-guard</code>. Перед рискованной правкой <code>broxy run --snapshot file.conf -- &lt;cmd&gt;</code> сохраняет проверенную копию вне дерева Git, чтобы <code>broxy rollback</code> вернул файл с исходными правами.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Похожие инструменты уже есть — зачем мы написали Broxy</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p><strong>Разрыв ключа в сети:</strong> простые фильтры пропускают ключ, разрезанный на два TCP/SSE&#8209;пакета или экранированный в JSON (<code>\u0073k-...</code>). Broxy придерживает неоконченный префикс до прихода продолжения.</p>
+        <p><strong>Без чужих облаков и тяжёлых контейнеров:</strong> один компактный бинарник на Rust (~6,5&nbsp;МиБ в Linux musl; <code>0,057 мс</code> p50 сканер и <code>0,440 мс</code> HTTP e2e по замеру <code>broxy bench</code> на сборке <code>0.2.0</code>).</p>
+        <p><strong>Очистка сеанса:</strong> <code>broxy burn</code> затирает выбранный сеанс (задавайте <code>BROXY_SESSION_ID</code> или <code>BROXY_SESSION_FILE</code>) через <code>zeroize</code> и, где позволяет ОС, <code>mlock</code>.</p>
+      </div>
+    </details>
+
+    <details class="ask" id="install">
+      <summary><span>Команды установки и актуальный SKILL.md (Broxy 0.2.7)</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <div class="step-row"><strong>1. Попробовать офлайн на учебных данных (ничего не меняет в системе)</strong><button type="button" class="key sm" data-copy="broxy demo">Скопировать</button></div>
+        <pre class="cli">broxy demo</pre>
+
+        <div class="step-row"><strong>2. Посмотреть план установки до записи на диск</strong><button type="button" class="key sm" data-copy="broxy install --dry-run">Скопировать</button></div>
+        <pre class="cli">broxy install --dry-run</pre>
+
+        <div class="step-row"><strong>3. Подключить оболочку и проверить (на macOS сначала запустите прокси по подсказке установщика)</strong><button type="button" class="key sm" data-copy='broxy install&#10;. "${XDG_CONFIG_HOME:-$HOME/.config}/broxy/env.sh"&#10;broxy doctor'>Скопировать</button></div>
+        <pre class="cli">broxy install
+. "${XDG_CONFIG_HOME:-$HOME/.config}/broxy/env.sh"
+broxy doctor</pre>
+
+        <div class="step-row"><strong>4. Очистить сеанс или снять настройки</strong><button type="button" class="key sm" data-copy="broxy burn">burn</button></div>
+        <pre class="cli">broxy burn
+broxy uninstall</pre>
+
+        <div class="step-row"><strong>Инструкция для агента (дословный SKILL.md · Broxy 0.2.7)</strong><button type="button" class="key sm" id="copySkill">Скопировать SKILL.md</button></div>
+        <pre class="cli" id="skillText"># Broxy 0.2.7 agent skill
+
+- Run `broxy doctor` to compare CLI and daemon capabilities and inspect live protection. `broxy demo` exercises the engines locally. Preview installation with `broxy install --dry-run`.
+- Use `broxy run -- &lt;program&gt; &lt;arg&gt; ...` for literal arguments, including spaces, shell operators and child flags. `--exec` also forces direct execution of a program with no arguments.
+- A single command string is a shell script. Use `broxy run --shell -- 'command | filter'` to select this explicitly. `broxy ast check` accepts the same forms.
+- Quote clean handles like `"{{ref:sha_...|len=64|head..tail}}"` in the calling shell. Broxy resolves them with their issuing daemon and session. Offline precision handles are local to the issuing process.
+- Keep secret, PEM and JWT handles opaque. Use clean SHA, hash, UUID and environment handles for comparisons. Use log handles with `broxy log slice "&lt;ref&gt;" 1..5` or `broxy log grep "&lt;ref&gt;" 'pattern'`.
+- `broxy eq &lt;a&gt; &lt;b&gt;` compares bytes. `broxy verify-file &lt;file&gt; &lt;sha256_or_ref&gt;` reports digest coordinates. `broxy diff &lt;a&gt; &lt;b&gt;` compares text and binary files.
+- `broxy validate &lt;json|yaml|toml|sql&gt; [file]` validates a file or stdin.
+- `broxy run --snapshot &lt;file&gt; -- &lt;command&gt;` and `broxy snapshot &lt;file&gt;` print the private transaction store outside the worktree. Restore with `broxy rollback [tx_id]` from the same working directory.
+- Select an explicit store with `--tx-dir DIR` on run, snapshot or rollback. `--legacy` selects an existing worktree store.
+- Supply a fresh private `BROXY_SESSION_ID` or a private token file via `BROXY_SESSION_FILE`. `broxy burn` clears the selected session. Clients without either setting share the legacy namespace.
+- AntiSpin gives advice after repeated failures. Inspect the transcript and observed child status before retrying.</pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><a href="ru.html">← Все инструменты Quiet Latch</a> · Broxy 0.2.7</span>
+    <span>Бесплатно для некоммерческого (без переиспользования кода) · <a href="ru.html#licensing">Коммерческая лицензия</a> · <a href="broxy.html" lang="en">EN</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+window.addEventListener('load',function(){ setTimeout(function(){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); },50); });
+
+document.getElementById('openTry').addEventListener('click',function(){
+  var d=document.getElementById('rigDrawer'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('openInstall').addEventListener('click',function(){
+  var d=document.getElementById('install'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* 24-fps Broxy round-trip animation */
+var cv=document.getElementById('broxyAnim'), ctx=cv&&cv.getContext?cv.getContext('2d'):null;
+var running=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var frame=104, lastTs=0, FPS_MS=1000/24;
+function drawAnim(f){
+  if(!ctx) return;
+  var w=cv.width, h=cv.height, p=(f%120)/120;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#FAF9F5'; ctx.fillRect(0,0,w,h);
+
+  /* Zones */
+  ctx.fillStyle='#EAE7DF'; ctx.fillRect(16,18,166,106); ctx.strokeStyle='#141517'; ctx.lineWidth=1.5; ctx.strokeRect(16,18,166,106);
+  ctx.fillStyle='#141517'; ctx.font='600 11px monospace'; ctx.fillText('ВАШ НОУТБУК',30,37);
+
+  ctx.fillStyle='rgba(224,79,29,0.10)'; ctx.fillRect(390,14,180,114); ctx.strokeStyle='#141517'; ctx.strokeRect(390,14,180,114);
+  ctx.fillStyle='#A83715'; ctx.fillText('ФИЛЬТР BROXY',414,33);
+  ctx.strokeStyle='#A83715'; ctx.setLineDash([4,3]); ctx.strokeRect(410,80,140,36); ctx.setLineDash([]);
+  ctx.fillStyle='#5A5E66'; ctx.font='600 10px monospace'; ctx.fillText('СЕЙФ НА СТОЛЕ',424,95);
+
+  ctx.fillStyle='#EAE7DF'; ctx.fillRect(778,18,166,106); ctx.strokeStyle='#141517'; ctx.strokeRect(778,18,166,106);
+  ctx.fillStyle='#141517'; ctx.font='600 11px monospace'; ctx.fillText('ОБЛАКО ИИ',804,37);
+
+  /* Rails: top outbound, bottom return */
+  ctx.strokeStyle='#BCB6A9'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(182,54); ctx.lineTo(778,54); ctx.moveTo(778,98); ctx.lineTo(182,98); ctx.stroke();
+
+  if(p < 0.55){
+    var u = p / 0.55, x = 190 + u * 560;
+    ctx.fillStyle = x > 475 ? '#141517' : '#33363C';
+    ctx.fillRect(x, 42, 74, 24);
+    ctx.fillStyle = '#FAF9F5'; ctx.font = '600 10px monospace';
+    ctx.fillText(x > 475 ? '{{ref:env}}' : 'IP + sk-...', x + 6, 58);
+    if(x > 455){
+      var dropY = Math.min(106, 56 + (x - 455) * 0.42);
+      ctx.fillStyle = '#E04F1D'; ctx.fillRect(462, dropY - 7, 36, 14);
+      ctx.fillStyle = '#FFF'; ctx.fillText('sk-..', 466, dropY + 3);
+    } else {
+      ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(x + 62, 54, 5, 0, Math.PI*2); ctx.fill();
+    }
+  } else {
+    var v = (p - 0.55) / 0.45, rx = 740 - v * 550;
+    ctx.fillStyle = '#E04F1D'; ctx.fillRect(462, 99, 36, 14);
+    ctx.fillStyle = '#FFF'; ctx.font = '600 10px monospace'; ctx.fillText('sk-..', 466, 109);
+    ctx.fillStyle = rx < 445 ? '#13653E' : '#141517';
+    ctx.fillRect(rx, 86, 86, 24);
+    ctx.fillStyle = '#FAF9F5';
+    ctx.fillText(rx < 445 ? '10.42.9.200' : '{{ref:env}}', rx + 8, 102);
+  }
+  ctx.fillStyle='#13653E'; ctx.font='600 10px monospace'; ctx.fillText('IP возвращается',30,104);
+  ctx.fillStyle='#5A5E66'; ctx.fillText('Только метки',804,104);
+}
+function tick(ts){
+  if(running && ts - lastTs >= FPS_MS){ lastTs = ts; frame++; drawAnim(frame); }
+  if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+}
+drawAnim(frame);
+if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+var tog=document.getElementById('animToggle');
+tog.textContent=running?'Пауза':'Пуск';
+tog.addEventListener('click',function(){ running=!running; this.textContent=running?'Пауза':'Пуск'; });
+
+/* Interactive 4-beat simulator */
+function shortHex(s){ var h=2166136261>>>0; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return ('0000'+(h&0xffff).toString(16)).slice(-4); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+var RULES=[
+  {kind:'sec',re:/postgres(?:ql)?:\/\/[^\s:"'@]+:[^\s@"'`]+@[^\s"'`]+/g},
+  {kind:'sec',re:/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g},
+  {kind:'sec',re:/(?<=Bearer\s)[A-Za-z0-9._~+/-]{12,}=*/g},
+  {kind:'sec',re:/\b(?:sk-proj-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{12,}|AKIA[0-9A-Z]{16})\b/g},
+  {kind:'sec',re:/(?<=(?:"(?:password|secret|api_key)"\s*:\s*"|(?:PASSWORD|SECRET_KEY|API_TOKEN)=))[^"\s\n},;]+/g},
+  {kind:'env',re:/\b(?:10\.(?:\d{1,3}\.){2}\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b/g},
+  {kind:'env',re:/\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.(?:prod|staging|corp|internal)(?:\.[a-z0-9-]+)*\b/gi},
+  {kind:'env',re:/(?<=\/(?:home|Users)\/)[a-zA-Z0-9._-]+/g}
+];
+function scan(txt){
+  var ms=[];
+  for(var r=0;r<RULES.length;r++){ RULES[r].re.lastIndex=0; var m; while((m=RULES[r].re.exec(txt))!==null){ if(!m[0]) break; ms.push({s:m.index,e:m.index+m[0].length,raw:m[0],kind:RULES[r].kind,p:r}); } }
+  ms.sort(function(a,b){ return a.s-b.s || a.p-b.p || (b.e-b.s)-(a.e-a.s); });
+  var sp=[], cur=0, byRaw=new Map(), byH=new Map();
+  for(var i=0;i<ms.length;i++){ if(ms[i].s>=cur){ ms[i].h='{{ref:'+ms[i].kind+'_'+shortHex(ms[i].kind+':'+ms[i].raw)+'}}'; sp.push(ms[i]); cur=ms[i].e; byRaw.set(ms[i].raw,ms[i]); byH.set(ms[i].h,ms[i]); } }
+  return {src:txt,sp:sp,byRaw:byRaw,byH:byH};
+}
+function fmtSrc(a){ var out=[],p=0; for(var i=0;i<a.sp.length;i++){ out.push(esc(a.src.slice(p,a.sp[i].s))); out.push('<span class="chip src-hl">'+esc(a.sp[i].raw)+'</span>'); p=a.sp[i].e; } out.push(esc(a.src.slice(p))); return out.join(''); }
+function fmtWire(a,raw){ var out=[],p=0; for(var i=0;i<a.sp.length;i++){ out.push(esc(a.src.slice(p,a.sp[i].s))); out.push(raw?'<span class="chip leak">'+esc(a.sp[i].raw)+'</span>':'<span class="chip '+(a.sp[i].kind==='sec'?'bar':'clean-ref')+'">'+esc(a.sp[i].h)+'</span>'); p=a.sp[i].e; } out.push(esc(a.src.slice(p))); return out.join(''); }
+function fmtHandles(t){ return esc(t).replace(/\{\{ref:(env|sec)_[a-f0-9]{4}\}\}/g,function(m,k){ return '<span class="chip '+(k==='sec'?'bar':'clean-ref')+'">'+m+'</span>'; }); }
+function rehydrate(t,byH,raw){
+  return t.replace(/\{\{ref:(env|sec)_[a-f0-9]{4}\}\}/g,function(m,k){
+    var e=byH.get(m);
+    if(k==='sec'||!e) return '<span class="chip bar">'+esc(m)+'</span>';
+    return raw ? '<span class="chip leak">'+esc(e.raw)+'</span>' : '<span class="chip back">'+esc(e.raw)+'</span>';
+  });
+}
+var PRESETS=[
+  {
+    story:'<strong>Сменить VPN и прокси (10.42.8.14 → 10.42.9.200):</strong> ИИ обновляет три строки вслепую; Broxy подставляет 10.42.9.200 локально.',
+    input:'Смени наш VPN и прокси с 10.42.8.14 на 10.42.9.200.\nПорты не трогай:\n\nEndpoint = 10.42.8.14:51820\nremote 10.42.8.14 1194\nproxy_pass http://10.42.8.14:8080;',
+    reply:function(a){ var o=(a.byRaw.get('10.42.8.14')||{h:'{{ref:env_0001}}'}).h, n=(a.byRaw.get('10.42.9.200')||{h:'{{ref:env_0002}}'}).h; return 'Заменил '+o+' на '+n+' (порты сохранены):\n\nEndpoint = '+n+':51820\nremote '+n+' 1194\nproxy_pass http://'+n+':8080;'; }
+  },
+  {
+    story:'<strong>Секреты в .env:</strong> безопасный хост вернётся в команду проверки, а ключ API и пароль от базы останутся закрыты навсегда.',
+    input:'Миграция упала после смены пароля:\nOPENAI_API_KEY=sk-proj-DemoOnly9876543210\nDB_HOST=billing-db.prod.internal\nDATABASE_URL=postgres://migrator:demo-pass-000@billing-db.prod.internal:5432/billing\nFATAL: password authentication failed for user "migrator"',
+    reply:function(a){ var h=(a.byRaw.get('billing-db.prod.internal')||{h:'{{ref:env_0001}}'}).h, d=(a.byRaw.get('postgres://migrator:demo-pass-000@billing-db.prod.internal:5432/billing')||{h:'{{ref:sec_0002}}'}).h; return 'PostgreSQL ответил и отклонил пароль для "migrator".\n1. Проверьте порт: nc -vz '+h+' 5432\n2. Обновите секрет '+d+'.'; }
+  },
+  {
+    story:'<strong>SSH и фаервол:</strong> получите точные правила nftables и sshd, не отдавая IP бастиона и локальное имя пользователя.',
+    input:'Заблокируй 192.168.50.19 в nftables, разреши SSH только с бастиона 10.88.1.5,\nи оставь ключи в /home/masha/.ssh/authorized_keys.',
+    reply:function(a){ var b=(a.byRaw.get('192.168.50.19')||{h:'{{ref:env_0001}}'}).h, s=(a.byRaw.get('10.88.1.5')||{h:'{{ref:env_0002}}'}).h, u=(a.byRaw.get('masha')||{h:'{{ref:env_0003}}'}).h; return 'nft add rule inet filter input ip saddr '+b+' drop\nnft add rule inet filter input ip saddr '+s+' tcp dport 22 accept\nAllowUsers '+u+'\nAuthorizedKeysFile /home/'+u+'/.ssh/authorized_keys'; }
+  },
+  {
+    story:'<strong>Свой вымышленный текст:</strong> впишите фальшивый IP, внутренний хост, Bearer&#8209;токен или ключ sk-proj-....',
+    input:'Перенеси вебхук с 10.99.1.1 на 10.99.2.2.\nAuthorization: Bearer DemoTokenValue1234567890\nAPI_KEY=sk-proj-FakeKeyForTest9999',
+    reply:null, isOwn:true
+  }
+];
+var ANGLES=[-90,-30,30,90], st={idx:0,on:true,edit:false,custom:null};
+function customReply(a){
+  if(!a.sp.length) return 'Учебный фильтр не нашёл в тексте IP или ключей.';
+  var env=[], sec=[], seen=new Set();
+  a.sp.forEach(function(x){ if(!seen.has(x.h)){ seen.add(x.h); (x.kind==='sec'?sec:env).push(x.h); } });
+  return 'Учебный ответ ИИ на одних метках:\n' + (env.length?'\nОбновлённый адрес -> '+env.join(' / '):'') + (sec.length?'\nЗакрытый секрет -> '+sec.join(', '):'');
+}
+function render(){
+  var p=PRESETS[st.idx], txt=st.custom!==null?st.custom:p.input, a=scan(txt), raw=!st.on;
+  document.getElementById('rig').classList.toggle('open',raw);
+  document.getElementById('airlock').setAttribute('aria-checked',String(st.on));
+  document.getElementById('knobNeedle').style.setProperty('--a',ANGLES[st.idx]+'deg');
+  document.getElementById('dialPos').textContent='0'+(st.idx+1)+' / 04';
+  document.querySelectorAll('#detents .det').forEach(function(b,i){ b.setAttribute('aria-selected',String(i===st.idx)); });
+  document.getElementById('sceneStory').innerHTML=p.story;
+  document.getElementById('paneInput').innerHTML=fmtSrc(a);
+  document.getElementById('h2').textContent=raw?'02 · ИИ получает (без фильтра)':'02 · ИИ получает';
+  document.getElementById('t2').textContent=raw?'Данные ушли бы открыто':'Распознанное скрыто';
+  document.getElementById('paneWire').innerHTML=fmtWire(a,raw);
+  var rb=document.getElementById('returnBar');
+  rb.innerHTML=raw?'<b>Без фильтра</b>Модель видит ваши реальные адреса и ключи напрямую.':'<b>Обратный ход</b>ИИ решает задачу вслепую — в ответе одни метки. На вашем экране Broxy возвращает безопасные адреса:';
+  var rep=(st.custom!==null||!p.reply)?customReply(a):p.reply(a);
+  if(raw){
+    var out=rehydrate(esc(rep),a.byH,true);
+    document.getElementById('t3').textContent='Провайдер увидел данные';
+    document.getElementById('t4').textContent='Без локальной границы';
+    document.getElementById('paneAiRaw').innerHTML=out;
+    document.getElementById('paneRestored').innerHTML=out;
+  } else {
+    document.getElementById('t3').textContent='Только метки';
+    document.getElementById('t4').textContent='Подставлено у вас';
+    document.getElementById('paneAiRaw').innerHTML=fmtHandles(rep);
+    document.getElementById('paneRestored').innerHTML=rehydrate(esc(rep),a.byH,false);
+  }
+}
+function pick(i){ st.idx=(i+4)%4; st.custom=null; var ed=!!PRESETS[st.idx].isOwn; setEdit(ed); document.getElementById('customArea').value=PRESETS[st.idx].input; render(); }
+function setEdit(on){ st.edit=on; document.getElementById('paneInput').hidden=on; document.getElementById('customArea').hidden=!on; document.getElementById('editToggle').textContent=on?'Готово':'Изменить текст'; if(on) document.getElementById('customArea').focus(); }
+document.getElementById('detents').addEventListener('click',function(e){ var b=e.target.closest('.det'); if(b) pick(Number(b.dataset.idx)); });
+document.getElementById('knob').addEventListener('click',function(){ pick(st.idx+1); });
+document.getElementById('airlock').addEventListener('click',function(){ st.on=!st.on; render(); });
+document.getElementById('editToggle').addEventListener('click',function(){ setEdit(!st.edit); });
+document.getElementById('customArea').addEventListener('input',function(){ st.custom=this.value; render(); });
+function copyTxt(t,b){ var o=b.textContent; function ok(){ b.classList.add('copied'); b.textContent='Скопировано'; setTimeout(function(){ b.classList.remove('copied'); b.textContent=o; },1600); } if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,function(){}); }
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-copy]'); if(b) copyTxt(b.getAttribute('data-copy'),b); });
+document.getElementById('copySkill').addEventListener('click',function(){ copyTxt(document.getElementById('skillText').textContent,this); });
+document.getElementById('customArea').value=PRESETS[0].input;
+render();
+})();
+</script>
+</body>
+</html>

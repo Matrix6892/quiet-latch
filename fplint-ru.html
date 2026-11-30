@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fplint — Quiet Latch · Языки делали для людей, а ИИ думает слово за словом</title>
+<meta name="description" content="Fplint (0.6.0) — локальный верификатор Rust без зависимостей, который переводит каскад ошибок компилятора в короткий ровный сигнал для ИИ-агента, запечатывает контракты и проверяет тесты мутациями.">
+<link rel="alternate" hreflang="en" href="fplint.html">
+<link rel="alternate" hreflang="ru" href="fplint-ru.html">
+<style>
+:root{
+  --canvas:#F3F1EB;--bay:#EAE7DF;--surface:#FAF9F5;--rule:#D6D1C6;--rule-dark:#BCB6A9;
+  --ink:#141517;--ink-2:#33363C;--muted:#5A5E66;--orange:#E04F1D;--orange-text:#A83715;
+  --green:#13653E;--wash:#E5F3EC;--hot:#FCECE6;
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1060px;color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--canvas);color:var(--ink)}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,pre,figure{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--orange-text);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:2px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+.top{border-bottom:1px solid var(--rule-dark);background:var(--canvas)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;flex-wrap:wrap}
+.crumb{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--sans)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--canvas),0 0 0 3px var(--ink)}
+.ver{font:600 11px/1 var(--mono);padding:3px 6px;border:1px solid var(--ink);background:var(--bay)}
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nav a{color:var(--ink-2);text-decoration:none;font:500 14px/1 var(--sans)}
+.nav a:hover{color:var(--orange-text)}
+.lang{display:inline-flex;border:1px solid var(--ink);background:var(--bay);padding:2px;gap:2px;font:600 11px/1 var(--mono)}
+.lang a,.lang span{padding:4px 7px;text-decoration:none;color:var(--muted)}
+.lang .cur{background:var(--ink);color:var(--surface)}
+
+.sec{padding:48px 0;border-bottom:1px solid var(--rule)}
+.hero{padding:40px 0 46px;border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:center}
+.contract{font:500 13px/1.45 var(--sans);color:var(--muted);border-left:2px solid var(--orange);padding-left:11px;margin-bottom:16px;max-width:46ch}
+h1{font:700 clamp(29px,4vw,44px)/1.08 var(--sans);letter-spacing:-.032em;margin-bottom:14px;text-wrap:balance}
+h2{font:700 clamp(21px,2.7vw,28px)/1.18 var(--sans);letter-spacing:-.022em;margin-bottom:8px}
+h3{font:700 17px/1.3 var(--sans)}
+.lead{font-size:17px;line-height:1.56;color:var(--ink-2);max-width:46ch}
+.sub{font-size:15px;line-height:1.58;color:var(--muted);max-width:62ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-art{border:1px solid var(--ink);background:var(--surface);box-shadow:0 4px 0 var(--ink);overflow:hidden}
+.hero-art img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.key{
+  border:1px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--ink);
+  font:600 12px/1 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:10px 14px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.key:hover{background:#FFF;color:var(--ink)}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.key.primary{background:var(--orange);color:#FFF}
+.key.primary:hover{background:#CB4416;color:#FFF}
+.key.sm{padding:6px 10px;font-size:11px;box-shadow:0 2px 0 var(--ink)}
+.key.copied{background:var(--green);color:#FFF}
+
+.invite-bar{
+  margin-top:18px;padding:13px 16px;background:var(--wash);border:1px solid var(--green);
+  border-left:4px solid var(--green);font-size:14.5px;line-height:1.55;color:var(--ink);
+}
+.invite-bar strong{color:var(--green)}
+
+.motion-box{
+  margin-top:22px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--ink);
+  padding:14px 16px;
+}
+.motion-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.motion-head span{font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.motion-box canvas{width:100%;height:auto;aspect-ratio:960/142;display:block;border:1px solid var(--rule);background:var(--canvas)}
+.beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.beat{border:1px solid var(--rule-dark);background:var(--surface);padding:16px 18px}
+.beat b{display:block;font:600 11px/1 var(--mono);color:var(--orange-text);text-transform:uppercase;margin-bottom:6px}
+.beat p{font-size:14.5px;line-height:1.52;color:var(--ink-2);margin-top:4px}
+.scope{margin-top:16px;font-size:13.5px;color:var(--muted);max-width:72ch}
+
+details.ask{border:1px solid var(--rule-dark);background:var(--surface);margin-top:12px}
+details.ask.featured{border-color:var(--ink);box-shadow:0 3px 0 var(--ink);margin-top:20px}
+details.ask summary{
+  list-style:none;cursor:pointer;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font:600 15px/1.35 var(--sans);color:var(--ink);
+}
+details.ask summary::-webkit-details-marker{display:none}
+details.ask summary .plus{font:600 12px/1 var(--mono);color:var(--orange-text);white-space:nowrap}
+details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--bay)}
+.ask-body{padding:16px 18px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.ask-body p + p{margin-top:10px}
+.ask-body code{font-size:.87em;background:var(--bay);padding:1px 5px;border:1px solid var(--rule)}
+.rules-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.rules-tbl th,.rules-tbl td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left}
+.rules-tbl th{background:var(--bay);font:600 12px/1.3 var(--mono)}
+.cli{background:var(--ink);color:var(--surface);padding:12px 14px;font:400 12.5px/1.6 var(--mono);overflow-x:auto;margin-top:10px}
+.step-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+.rig{border:1px solid var(--ink);background:var(--surface)}
+.rig-ctl{display:flex;align-items:stretch;border-bottom:1px solid var(--ink);background:var(--bay);flex-wrap:wrap}
+.ctl-cell{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 14px;border-right:1px solid var(--rule-dark)}
+.label{font:600 10px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rocker{display:grid;grid-template-columns:104px 108px;padding:3px;border:1px solid var(--ink);background:var(--ink);gap:3px}
+.rocker span{display:block;padding:8px 0;text-align:center;font:600 11px/1 var(--mono);text-transform:uppercase;color:#A8A69E}
+.rocker[aria-checked="true"] .rk-on{background:var(--surface);color:var(--ink);transform:translateY(1px)}
+.rocker[aria-checked="false"] .rk-off{background:var(--orange);color:#FFF;transform:translateY(1px)}
+.detents{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 12px;align-content:center}
+.detents .label{grid-column:1 / -1}
+.det{
+  padding:8px 9px;border:1px solid var(--ink);background:var(--surface);box-shadow:0 2px 0 var(--ink);
+  font:600 11px/1.25 var(--mono);text-align:left;transition:transform 60ms steps(2),box-shadow 60ms steps(2);
+}
+.det[aria-selected="true"]{background:var(--ink);color:var(--surface);transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+.screen-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.term-pane{background:var(--ink);color:#ECEAE3;padding:16px 18px;font:400 12.5px/1.62 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:210px}
+.term-pane .hi{color:#7CE0AC;font-weight:600}
+.term-pane .err{color:#FF8B60;font-weight:600}
+.term-pane .dim{color:#9A9890}
+.side-pane{padding:16px 18px;background:var(--surface);border-left:1px solid var(--ink);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.stat-box{background:var(--bay);border:1px solid var(--rule-dark);padding:10px 12px}
+.stat-box small{display:block;font:600 10px/1.2 var(--mono);text-transform:uppercase;color:var(--muted)}
+.stat-box strong{display:block;font:700 18px/1.3 var(--mono);margin-top:2px}
+.stat-box strong.ok{color:var(--green)}
+.stat-box strong.bad{color:var(--orange-text)}
+.side-note{font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+.foot{padding:26px 0 40px;font:400 13px/1.5 var(--mono);color:var(--muted)}
+.foot-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero-grid,.beats{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .screen-grid{grid-template-columns:1fr}
+  .side-pane{border-left:0;border-top:1px solid var(--ink)}
+  .detents{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .sec,.hero{padding:34px 0}
+  .ctl-cell{flex:1;border-right:0;border-bottom:1px solid var(--rule-dark)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="crumb">
+      <span class="dot" aria-hidden="true"></span>
+      <a href="ru.html">Quiet Latch</a>
+      <span style="color:var(--rule-dark)">/</span>
+      <span>Fplint</span>
+      <span class="ver">0.6.0</span>
+    </div>
+    <nav class="nav" aria-label="Навигация">
+      <a href="#how">Идея</a>
+      <a href="#try">Сравнить</a>
+      <a href="#details">Подробности</a>
+      <a href="ru.html#licensing">Лицензия</a>
+      <div class="lang" role="navigation" aria-label="Язык">
+        <a href="fplint.html" lang="en" hreflang="en">EN</a>
+        <span class="cur" aria-current="page">RU</span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="contract">Сначала — простая идея за три секунды. Примеры вывода, список правил и команды установки откроются по вашему клику.</p>
+      <h1>Языки делали для людей. ИИ думает слово за словом.</h1>
+      <p class="lead">
+        Человек держит объекты в голове нелинейно; нейросеть идёт токен за токеном. Fplint выжимает из этого максимум: превращает поток ошибок Rust в короткий ровный сигнал — чтобы тратить меньше контекста, делать меньше ошибок и получать код выше качеством.
+      </p>
+      <div class="actions">
+        <button type="button" class="key primary" id="openTry">Сравнить с cargo ↓</button>
+        <button type="button" class="key" id="openInstall">Команды установки</button>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/illu-fplint.jpg" alt="Спутанный клубок ошибок входит в точную воронку Fplint и выходит ровной линией блоков токен за токеном">
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2>От шумного каскада — к ровному рельсу</h2>
+    <p class="sub">Вместо сорока строк компилятора агент получает компактную подсказку (~160 токенов), защищённый контракт и честную проверку тестов.</p>
+
+    <div class="motion-box">
+      <div class="motion-head">
+        <span>Живая схема · 24 кадра/с · воронка в ровный поток токенов</span>
+        <button type="button" class="key sm" id="animToggle">Пауза</button>
+      </div>
+      <canvas id="fplintAnim" width="960" height="142" role="img" aria-label="Анимация Fplint: хаос ошибок компилятора затягивается в воронку и выходит ровным рядом коротких блоков токенов до зелёной печати контракта"></canvas>
+    </div>
+
+    <div class="beats">
+      <div class="beat">
+        <b>01 · Короткий сигнал</b>
+        <h3>Меньше контекста на починку</h3>
+        <p>Один сжатый пакет (~160 токенов) показывает точную причину вместо 40 строк каскадов.</p>
+      </div>
+      <div class="beat">
+        <b>02 · Контракт под печатью</b>
+        <h3>Никаких тихих сломов API</h3>
+        <p><code>fplint seal</code> не даст агенту молча убрать <code>Result</code> или переписать сигнатуру ради зелёной сборки.</p>
+      </div>
+      <div class="beat">
+        <b>03 · Проверка самих тестов</b>
+        <h3>Тест действительно ловит сбой</h3>
+        <p>Мутационная проверка слегка ломает код и подтверждает, что новый тест реально реагирует.</p>
+      </div>
+    </div>
+
+    <div class="invite-bar">
+      <strong>Честная гипотеза — ждём независимых замеров:</strong> по задумке Fplint экономит контекст, снижает число ошибок и поднимает качество кода. Мы открыто приветствуем <strong>независимые бенчмарки, проверки на реальных задачах и любую обратную связь</strong>.
+    </div>
+
+    <p class="scope">
+      Создан для проектов на Cargo / Rust. Ноль внешних зависимостей — собирается за секунды и работает офлайн. Коды выхода честные: <code>0</code> — чисто, <code>1</code> — сбой кода или правила, <code>2</code> — неполный анализ (никогда не выдаётся за успех).
+    </p>
+  </div>
+</section>
+
+<section class="sec" id="try">
+  <div class="wrap">
+    <h2>Сравнить вывод Fplint и обычного cargo — по желанию</h2>
+    <p class="sub">Раскройте стенд, чтобы переключать три частые ситуации и сравнить объём контекста, который получает агент.</p>
+
+    <details class="ask featured" id="rigDrawer">
+      <summary><span>Открыть интерактивное сравнение (Fplint 0.6 против обычного cargo)</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body" style="padding:0">
+        <div class="rig">
+          <div class="rig-ctl">
+            <div class="ctl-cell">
+              <span class="label">Режим вывода</span>
+              <button type="button" class="rocker" id="modeBtn" role="switch" aria-checked="true">
+                <span class="rk-on">Fplint 0.6</span>
+                <span class="rk-off">Обычный cargo</span>
+              </button>
+            </div>
+            <div class="detents" id="detents" role="tablist">
+              <span class="label">Сравните, что видит ИИ&#8209;агент в трёх частых ситуациях</span>
+              <button type="button" class="det" role="tab" data-idx="0" aria-selected="true">01 · Конфликт borrow</button>
+              <button type="button" class="det" role="tab" data-idx="1" aria-selected="false">02 · Слом контракта</button>
+              <button type="button" class="det" role="tab" data-idx="2" aria-selected="false">03 · Слабый тест</button>
+            </div>
+          </div>
+
+          <div class="screen-grid">
+            <pre class="term-pane" id="termOut"></pre>
+            <div class="side-pane">
+              <div class="stat-box">
+                <small>Объём сигнала</small>
+                <strong id="sigMetric" class="ok">~82 токена</strong>
+              </div>
+              <p class="side-note" id="sideNote"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="details">
+  <div class="wrap">
+    <h2>Техподробности — только по запросу</h2>
+    <p class="sub">Раскрывайте только то, что нужно для вашего проекта.</p>
+
+    <details class="ask">
+      <summary><span>7 принципов (P1–P7), которые Fplint проверяет вместе с Clippy</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <table class="rules-tbl">
+          <thead><tr><th>Принцип</th><th>Что проверяет Fplint</th></tr></thead>
+          <tbody>
+            <tr><td><code>P1 · Контракт</code></td><td>Ведёт список всех незавершённых <code>todo!()</code> (<code>fplint obligations --format json</code>).</td></tr>
+            <tr><td><code>P2 · Сбой</code></td><td>Явные <code>Result</code> и <code>?</code> вместо <code>unwrap</code>, паник и потерянных ошибок.</td></tr>
+            <tr><td><code>P3 · Состояния</code></td><td>Полный <code>match</code> без слепого <code>_</code>, проверенные конструкторы и десериализация.</td></tr>
+            <tr><td><code>P4 · Границы</code></td><td>Явные преобразования <code>From</code> / <code>TryFrom</code> вместо тихих числовых <code>as</code>.</td></tr>
+            <tr><td><code>P5 · Владение</code></td><td>Один владелец данных и точные подсказки по конфликтам заимствования без лишних <code>.clone()</code>.</td></tr>
+            <tr><td><code>P6 · Эффекты</code></td><td>Чистая логика в <code>domain/</code> и <code>core/</code> отделена от ввода&#8209;вывода на границах.</td></tr>
+            <tr><td><code>P7 · Стадии</code></td><td>Читаемые короткие функции вместо бесконечных цепочек и гигантских файлов.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Запечатывание контрактов и мутационная проверка тестов</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p><strong>Контракт под печатью:</strong> <code>fplint seal</code> запоминает публичные сигнатуры. Если агент молча переписал аргумент или убрал <code>Result</code> ради зелёной сборки, <code>fplint seal --check</code> сразу это поймает; осознанное изменение оформляется через <code>fplint seal --reopen NAME --reason "…"</code>.</p>
+        <p><strong>Проверка самих тестов:</strong> <code>fplint verify --counterfactual --mutate --jobs 2 --base HEAD</code> прогоняет изменённые тесты на базе и на кандидате, а затем вносит изолированные мутации в код — чтобы доказать, что тесты действительно ловят поломку.</p>
+      </div>
+    </details>
+
+    <details class="ask">
+      <summary><span>Линтеры уже есть — зачем мы написали Fplint</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <p>Стандартный вывод компилятора придуман для человека перед монитором, а не для ИИ&#8209;агента. Один каскад ошибок вываливает десятки строк — модель начинает лепить <code>.clone()</code> или молча переписывать публичный API.</p>
+        <p>Fplint собирает Clippy и быстрые локальные правила в один бинарник без зависимостей с бюджетом ~160 токенов на пакет ремонта: точная причина, границы контракта и следующий шаг.</p>
+      </div>
+    </details>
+
+    <details class="ask" id="install">
+      <summary><span>Установка, JSON&#8209;вывод и хуки для агентов</span><span class="plus">Открыть +</span></summary>
+      <div class="ask-body">
+        <div class="step-row"><strong>Установка и инициализация в Cargo&#8209;проекте</strong><button type="button" class="key sm" data-copy="rustup component add clippy&#10;cargo install --path .&#10;fplint init&#10;fplint doctor">Скопировать</button></div>
+        <pre class="cli">rustup component add clippy
+cargo install --path .
+fplint init
+fplint doctor</pre>
+        <div class="step-row"><strong>Рабочий цикл (быстрая проверка файла → полный JSON → верификация)</strong><button type="button" class="key sm" data-copy="fplint --no-clippy src/domain.rs&#10;fplint check --format json&#10;fplint seal --check&#10;fplint verify --counterfactual --mutate --jobs 2 --base HEAD">Скопировать</button></div>
+        <pre class="cli">fplint --no-clippy src/domain.rs
+fplint check --format json
+fplint seal --check
+fplint verify --counterfactual --mutate --jobs 2 --base HEAD</pre>
+        <p style="margin-top:10px">В репозитории есть готовые адаптеры и хуки для Claude Code, Codex, T3 Code и Cursor (<code>hooks/codex-hook.md</code>, <code>hooks/cursor-rules.md</code>).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><a href="ru.html">← Все инструменты Quiet Latch</a> · Fplint 0.6.0</span>
+    <span>Бесплатно для некоммерческого (без переиспользования кода) · <a href="ru.html#licensing">Коммерческая лицензия</a> · <a href="fplint.html" lang="en">EN</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+window.addEventListener('load',function(){ setTimeout(function(){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); },50); });
+
+document.getElementById('openTry').addEventListener('click',function(){
+  var d=document.getElementById('rigDrawer'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('openInstall').addEventListener('click',function(){
+  var d=document.getElementById('install'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* 24-fps Fplint chaos-to-token-rail animation */
+var cv=document.getElementById('fplintAnim'), ctx=cv&&cv.getContext?cv.getContext('2d'):null;
+var running=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var frame=40, lastTs=0, FPS_MS=1000/24;
+function drawAnim(f){
+  if(!ctx) return;
+  var w=cv.width, h=cv.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#FAF9F5'; ctx.fillRect(0,0,w,h);
+
+  ctx.fillStyle='#5A5E66'; ctx.font='600 10.5px monospace';
+  ctx.fillText('ХАОС ОШИБОК CARGO (40+ СТРОК)', 20, 22);
+  ctx.fillText('ВОРОНКА FPLINT (~160 TOK)', 288, 22);
+  ctx.fillText('РОВНЫЙ РЕЛЬС · ТОКЕН ЗА ТОКЕНОМ', 520, 22);
+
+  /* Tumbling orange/charcoal error shards on left */
+  for(var i=0;i<7;i++){
+    var prog = ((f * 2.4 + i * 38) % 250) / 250;
+    var sx = 24 + prog * 255;
+    var spread = (1 - prog * 0.75) * 34;
+    var sy = 76 + Math.sin(f * 0.12 + i * 1.9) * spread;
+    ctx.fillStyle = i % 2 === 0 ? '#E04F1D' : '#33363C';
+    ctx.fillRect(sx, sy - 6, 16 - prog * 4, 10);
+  }
+
+  /* Braun funnel body */
+  ctx.fillStyle='#EAE7DF'; ctx.strokeStyle='#141517'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(290,34); ctx.lineTo(448,58); ctx.lineTo(448,94); ctx.lineTo(290,118); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#141517'; ctx.font='700 11px monospace'; ctx.fillText('P1-P7',326,80);
+
+  /* Straight rail on right */
+  ctx.strokeStyle='#141517'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(448,76); ctx.lineTo(820,76); ctx.stroke();
+
+  /* Steady uniform domino tokens gliding on rail */
+  for(var k=0;k<7;k++){
+    var tx = 462 + ((k * 52 + f * 2.2) % 352);
+    ctx.fillStyle = k % 2 === 0 ? '#13653E' : '#FAF9F5';
+    ctx.fillRect(tx, 58, 28, 36);
+    ctx.strokeStyle='#141517'; ctx.lineWidth=1.5; ctx.strokeRect(tx, 58, 28, 36);
+  }
+
+  /* Green Seal badge on far right */
+  ctx.fillStyle='#E5F3EC'; ctx.fillRect(830,44,112,64);
+  ctx.strokeStyle='#13653E'; ctx.lineWidth=2; ctx.strokeRect(830,44,112,64);
+  ctx.fillStyle='#13653E'; ctx.font='700 11px monospace';
+  ctx.fillText('SEAL OK',856,72);
+  ctx.font='600 10px monospace'; ctx.fillText('EXIT 0',862,90);
+}
+function tick(ts){
+  if(running && ts - lastTs >= FPS_MS){ lastTs = ts; frame++; drawAnim(frame); }
+  if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+}
+drawAnim(frame);
+if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+var tog=document.getElementById('animToggle');
+tog.textContent=running?'Пауза':'Пуск';
+tog.addEventListener('click',function(){ running=!running; this.textContent=running?'Пауза':'Пуск'; });
+
+var CASES=[
+  {
+    fp:'<span class="hi">src/ledger.rs:118 P5 E0502</span>: конфликт изменяемого заимствования со строкой 114\n  открыто:     src/ledger.rs:114 (`let cur = ledger.get(&id)`)\n  изменение:   src/ledger.rs:118 (`ledger.update(id, delta)`)\n  чтение:      src/ledger.rs:121 (`audit.log(cur)`)\n  <span class="hi">дальше</span>: решите, нужно ли `audit.log` старое или новое значение; без слепого `.clone()`.',
+    fpMet:'1 пакет · ~82 токена',
+    fpNote:'Fplint сразу даёт три точные точки заимствования и ставит вопрос о владении — агент чинит причину вместо лишнего `.clone()`.',
+    raw:'<span class="err">error[E0502]: cannot borrow `ledger` as mutable because it is also borrowed as immutable</span>\n<span class="dim">  --> src/ledger.rs:118:5\n   |\n114|     let cur = ledger.get(&id);\n... (24 строки каскадных подсказок компилятора) ...\nerror[E0599]: no method named `commit` found ...\nerror: could not compile `billing` due to 4 previous errors</span>',
+    rawMet:'~460 токенов · 4 каскада',
+    rawNote:'Обычный каскад ошибок компилятора хоронит причину под десятками строк — модель начинает метаться и клонировать данные.'
+  },
+  {
+    fp:'<span class="err">fplint seal --check → exit 1</span>\n  <span class="hi">DRIFT</span> src/api.rs:24 `pub fn settle(id: InvoiceId) -> Result&lt;Receipt, SettleError&gt;`\n  стало: `pub fn settle(id: String) -> Receipt`\n  <span class="hi">дальше</span>: верните запечатанную сигнатуру или оформите `fplint seal --reopen settle --reason "..."`.',
+    fpMet:'Контракт защищён',
+    fpNote:'Агент не сможет тихо выкинуть тип ошибки или поменять сигнатуру функции ради зелёной сборки.',
+    raw:'<span class="dim">$ cargo check\n    Finished `dev` profile in 1.42s</span>\n\n<span class="err">(0 предупреждений — тихий слом публичного API прошёл незаметно!)</span>',
+    rawMet:'0 предупреждений',
+    rawNote:'Обычный `cargo check` спокойно пропустит правку, в которой агент сломал ваш публичный контракт.'
+  },
+  {
+    fp:'<span class="hi">fplint verify --counterfactual --mutate --base HEAD</span>\n  база vs правка:     <span class="hi">падает на базе, проходит на кандидате</span> (регрессия доказана)\n  мутант 1 (стр. 63): <span class="hi">ПОЙМАН</span> тестом `test_rejects_zero_amount`\n  мутант 2 (стр. 68): <span class="err">ВЫЖИЛ</span> (`>=` заменено на `>`)\n  <span class="hi">дальше</span>: добавьте граничный тест точно на пороге строки 68.',
+    fpMet:'Граничный пробел найден',
+    fpNote:'Доказывает, что новый тест падал до исправления и действительно ловит поломку в пограничной точке.',
+    raw:'<span class="dim">$ cargo test\nrunning 18 tests ... ok. 18 passed; 0 failed</span>\n\n<span class="err">(Тест не проверил границу в строке 68.)</span>',
+    rawMet:'Зелёный, но слепой',
+    rawNote:'Зелёный `cargo test` сам по себе не гарантирует, что тест заметит ошибку на единицу или поломку логики.'
+  }
+];
+var st={idx:0,fp:true};
+function render(){
+  var c=CASES[st.idx];
+  document.getElementById('modeBtn').setAttribute('aria-checked',String(st.fp));
+  document.querySelectorAll('#detents .det').forEach(function(b,i){ b.setAttribute('aria-selected',String(i===st.idx)); });
+  document.getElementById('termOut').innerHTML=st.fp?c.fp:c.raw;
+  var m=document.getElementById('sigMetric');
+  m.textContent=st.fp?c.fpMet:c.rawMet;
+  m.className=st.fp?'ok':'bad';
+  document.getElementById('sideNote').textContent=st.fp?c.fpNote:c.rawNote;
+}
+document.getElementById('modeBtn').addEventListener('click',function(){ st.fp=!st.fp; render(); });
+document.getElementById('detents').addEventListener('click',function(e){ var b=e.target.closest('.det'); if(b){ st.idx=Number(b.dataset.idx); render(); } });
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-copy]'); if(!b) return; var t=b.getAttribute('data-copy'), o=b.textContent; if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ b.classList.add('copied'); b.textContent='Скопировано'; setTimeout(function(){ b.classList.remove('copied'); b.textContent=o; },1600); },function(){}); });
+render();
+})();
+</script>
+</body>
+</html>
