@@ -1,4 +1,4 @@
-# Fplint (`0.6.0`)
+# Fplint (`0.9.1`)
 
 > Programming languages were built for human minds. AI thinks token by token. Fplint squeezes the maximum out of that difference for Rust. Part of the **Quiet Latch** suite.
 

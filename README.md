@@ -10,8 +10,8 @@
 | Instrument | Version | Repository | Core Benefit |
 | --- | --- | --- | --- |
 | **Broxy** | `0.2.7` | [Matrix6892/broxy](https://github.com/Matrix6892/broxy) | Talk to AI completely relaxed — detected API keys, passwords, and private IPs stay on your desk while safe addresses return locally in the reply. |
-| **Fplint** | `0.6.0` | [Matrix6892/fplint](https://github.com/Matrix6892/fplint) | Languages were built for humans; AI thinks token by token. Compresses Rust errors to ~160 tokens, seals contracts, and mutation-tests edits. Independent benchmarks and feedback welcomed. |
-| **Scalens** | `v2` | [Matrix6892/scalens](https://github.com/Matrix6892/scalens) *(private beta)* | Never repeat the same mistake twice — living memory of mistakes and strong moves tailored to your models and tasks, plus product alignment and cross-model QA. |
+| **Fplint** | `0.9.1` | [Matrix6892/fplint](https://github.com/Matrix6892/fplint) | Languages were built for humans; AI thinks token by token. Compresses Rust errors to ~160 tokens, seals contracts, and mutation-tests edits. Independent benchmarks and feedback welcomed. |
+| **Scalens** | `v3.2` | [Matrix6892/scalens](https://github.com/Matrix6892/scalens) | Never repeat the same mistake twice — living memory of mistakes and strong moves tailored to your models and tasks, plus product alignment and cross-model QA. |
 
 ## Let Your LLM Guide You
 

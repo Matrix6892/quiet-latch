@@ -5,8 +5,8 @@
 ## Products
 
 - [Broxy (0.2.7)](broxy.html): Local gateway between your AI client and cloud model. Talk to AI relaxed: detected API keys, passwords, and private IPs stay on your laptop; safe addresses return locally in the finished reply. Also compresses huge logs in daemon RAM, validates JSON/YAML/TOML/SQL, verifies SHA-256 bit-exact, guards Bash AST commands, and snapshots files before risky edits.
-- [Fplint (0.6.0)](fplint.html): Zero-dependency Rust verifier built for token-by-token AI coding. Programming languages were built for human minds; AI thinks token by token. Fplint turns compiler cascades into ~160-token repair packets, seals public contracts (`fplint seal`), and mutation-tests edits (`fplint verify --counterfactual --mutate`). Designed for less context, fewer mistakes, and higher code quality — independent benchmarks, checks, and feedback are warmly welcomed.
-- [Scalens (v2)](scalens.html): Rust-backed multi-agent orchestration with built-in MCP server. Builds a living memory of mistakes and strong moves tailored to your models and tasks so the same mistake never works twice, paired with upfront product alignment (refuses a bare "yes"), isolated git worktrees, and independent cross-model QA with receipts.
+- [Fplint (0.9.1)](fplint.html): Zero-dependency Rust verifier built for token-by-token AI coding. Programming languages were built for human minds; AI thinks token by token. Fplint turns compiler cascades into ~160-token repair packets, seals public contracts (`fplint seal`), and mutation-tests edits (`fplint verify --counterfactual --mutate`). Designed for less context, fewer mistakes, and higher code quality — independent benchmarks, checks, and feedback are warmly welcomed.
+- [Scalens (v3.2)](scalens.html): Rust-backed multi-agent orchestration with built-in MCP server. Builds a living memory of mistakes and strong moves tailored to your models and tasks so the same mistake never works twice, paired with upfront product alignment (refuses a bare "yes"), isolated git worktrees, and independent cross-model QA with receipts.
 
 ## Full Documentation & Agent Interface
 

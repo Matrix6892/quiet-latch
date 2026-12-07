@@ -397,10 +397,10 @@ broxy uninstall</pre>
         <pre class="cli" id="skillText"># Broxy 0.2.7 agent skill
 
 - Run `broxy doctor` to compare CLI and daemon capabilities and inspect live protection. `broxy demo` exercises the engines locally. Preview installation with `broxy install --dry-run`.
-- Use `broxy run -- &lt;program&gt; &lt;arg&gt; ...` for literal arguments, including spaces, shell operators and child flags. `--exec` also forces direct execution of a program with no arguments.
+- Use `broxy run -- &lt;program&gt; &lt;arg&gt; ...` for literal arguments, including spaces, shell operators and child flags. `--exec` also forces direct execution of a program with no arguments. Pass `--raw` on `broxy run` to bypass digest folding while keeping AST guard and secret redaction active (compact single-line valid JSON `&lt;= 16 KiB` on successful runs passes through automatically).
 - A single command string is a shell script. Use `broxy run --shell -- 'command | filter'` to select this explicitly. `broxy ast check` accepts the same forms.
 - Quote clean handles like `"{{ref:sha_...|len=64|head..tail}}"` in the calling shell. Broxy resolves them with their issuing daemon and session. Offline precision handles are local to the issuing process.
-- Keep secret, PEM and JWT handles opaque. Use clean SHA, hash, UUID and environment handles for comparisons. Use log handles with `broxy log slice "&lt;ref&gt;" 1..5` or `broxy log grep "&lt;ref&gt;" 'pattern'`.
+- Keep secret, PEM and JWT handles opaque. Use clean SHA, hash, UUID and environment handles for comparisons. Use log handles with `broxy log slice "&lt;ref&gt;" 1..5` or `broxy log grep "&lt;ref&gt;" 'pattern'`; add `--raw` to omit `N: ` line-number prefixes when piping into `broxy validate json`, `jq`, or scripts (truncation notices go to stderr).
 - `broxy eq &lt;a&gt; &lt;b&gt;` compares bytes. `broxy verify-file &lt;file&gt; &lt;sha256_or_ref&gt;` reports digest coordinates. `broxy diff &lt;a&gt; &lt;b&gt;` compares text and binary files.
 - `broxy validate &lt;json|yaml|toml|sql&gt; [file]` validates a file or stdin.
 - `broxy run --snapshot &lt;file&gt; -- &lt;command&gt;` and `broxy snapshot &lt;file&gt;` print the private transaction store outside the worktree. Restore with `broxy rollback [tx_id]` from the same working directory.

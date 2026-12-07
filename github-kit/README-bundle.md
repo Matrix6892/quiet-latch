@@ -15,7 +15,7 @@ Working with AI tools shouldn't feel like walking a tightrope. Quiet Latch is a 
 | Instrument | Version | Core Benefit | Agent Interface |
 | --- | --- | --- | --- |
 | **Broxy** | `0.2.7` | Talk to AI completely relaxed — detected API keys, passwords, and private IPs stay on your desk while safe addresses return locally in the reply. | CLI + `SKILL.md` (no MCP on proxy by design) |
-| **Fplint** | `0.6.0` | Languages were built for humans; AI thinks token by token. Compresses Rust errors to ~160 tokens, seals contracts, and mutation-tests edits. | CLI `--format json` + editor hooks |
+| **Fplint** | `0.9.1` | Languages were built for humans; AI thinks token by token. Compresses Rust errors to ~160 tokens, seals contracts, and mutation-tests edits. | CLI `--format json` + editor hooks |
 | **Scalens** | `v2` | Never repeat the same mistake twice — builds a living memory of mistakes and strong moves for your models and tasks, plus alignment & cross-model QA. | Rust CLI + built-in MCP server + `$scalens` |
 
 Quiet Latch is intentionally an open shelf: future local utilities will join under the same design restraint, licensing model, and `llms.txt` contract.

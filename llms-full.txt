@@ -45,7 +45,7 @@ broxy burn                 # Wipe active session secrets
 
 ---
 
-## 2. Fplint (`0.6.0`)
+## 2. Fplint (`0.9.1`)
 
 ### Core Promise
 Programming languages were built for human minds juggling objects non-linearly; AI thinks token by token. Fplint squeezes the maximum out of that reality — turning noisy Rust compiler cascades into a short, steady token-by-token repair signal (~160-token budget), locking public contracts under a seal, and mutation-testing edits.
