@@ -211,24 +211,24 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 
     <div class="beats">
       <div class="beat">
-        <b>01 · Compact signal</b>
-        <h3>Less context spent fixing</h3>
-        <p>One ~160-token repair packet pinpoints the root cause instead of burying it in cascades.</p>
+        <b>01 · Counterfactual patch review</b>
+        <h3>Proves the test caught the bug</h3>
+        <p><code>fplint review HEAD</code> replays changed tests against the base revision with zero setup, paired with a source-level call/effect graph (<code>map</code> / <code>graph</code> / <code>context</code>).</p>
       </div>
       <div class="beat">
-        <b>02 · Sealed contracts</b>
-        <h3>No silent API drift</h3>
-        <p><code>fplint seal</code> blocks an agent from quietly dropping <code>Result</code> or rewriting signatures just to turn green.</p>
+        <b>02 · Compact signal (~160 tokens)</b>
+        <h3>Less context spent fixing</h3>
+        <p>One short packet pinpoints the root cause instead of 40-line cascades, while <code>init --boundaries</code> and <code>seal</code> enforce pure-crate and API contracts.</p>
       </div>
       <div class="beat">
         <b>03 · Tested tests</b>
-        <h3>Proof that checks catch bugs</h3>
-        <p>Counterfactual mutation checks break a line on purpose to verify your new test actually fires.</p>
+        <h3>Honest verdicts &amp; mutations</h3>
+        <p>Distinguishes <code>confirmed-regression</code> from <code>unchanged-behavior</code> and mutation-tests edits (<code>fplint verify --counterfactual --mutate</code>).</p>
       </div>
     </div>
 
     <div class="invite-bar">
-      <strong>An honest hypothesis — test it yourself:</strong> Fplint is designed for smaller context, fewer mistakes, and stronger Rust output. We warmly welcome <strong>independent benchmarks, third-party checks, and candid feedback</strong>.
+      <strong>Real-world OSS Rust Stage 3 benchmark published</strong> (<a href="https://github.com/Matrix6892/fplint/blob/main/eval/bc_pilot/REPORT_RUN3_REALWORLD.md">read report on GitHub</a>) — and we continue to welcome <strong>independent benchmarks, third-party checks, and candid feedback</strong>.
     </div>
 
     <p class="scope">
@@ -325,11 +325,11 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 cargo install --path .
 fplint init
 fplint doctor</pre>
-        <div class="step-row"><strong>Core loop (fast single-file check → full JSON → seal &amp; verify)</strong><button type="button" class="key sm" data-copy="fplint --no-clippy src/domain.rs&#10;fplint check --format json&#10;fplint seal --check&#10;fplint verify --counterfactual --mutate --jobs 2 --base HEAD">Copy</button></div>
-        <pre class="cli">fplint --no-clippy src/domain.rs
-fplint check --format json
-fplint seal --check
-fplint verify --counterfactual --mutate --jobs 2 --base HEAD</pre>
+        <div class="step-row"><strong>Core loop (counterfactual review → map → boundaries → JSON check)</strong><button type="button" class="key sm" data-copy="fplint review HEAD&#10;fplint map src&#10;fplint init --boundaries&#10;fplint check --format json">Copy</button></div>
+        <pre class="cli">fplint review HEAD
+fplint map src
+fplint init --boundaries
+fplint check --format json</pre>
         <p style="margin-top:10px">Includes ready-made hooks for Claude Code, Codex, T3 Code, and Cursor (<code>hooks/codex-hook.md</code>, <code>hooks/cursor-rules.md</code>).</p>
       </div>
     </details>

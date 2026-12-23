@@ -211,24 +211,24 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 
     <div class="beats">
       <div class="beat">
-        <b>01 · Короткий сигнал</b>
-        <h3>Меньше контекста на починку</h3>
-        <p>Один сжатый пакет (~160 токенов) показывает точную причину вместо 40 строк каскадов.</p>
+        <b>01 · Проверка патча на базе</b>
+        <h3>Доказывает, что тест ловил баг</h3>
+        <p><code>fplint review HEAD</code> прогоняет изменённые тесты на базовом коммите — без настройки проекта и с графом вызовов (<code>map</code> / <code>graph</code> / <code>context</code>).</p>
       </div>
       <div class="beat">
-        <b>02 · Контракт под печатью</b>
-        <h3>Никаких тихих сломов API</h3>
-        <p><code>fplint seal</code> не даст агенту молча убрать <code>Result</code> или переписать сигнатуру ради зелёной сборки.</p>
+        <b>02 · Короткий сигнал (~160 токенов)</b>
+        <h3>Меньше контекста на починку</h3>
+        <p>Один сжатый пакет показывает точную причину вместо 40 строк каскадов, а <code>fplint init --boundaries</code> и <code>seal</code> держат чистые крейты и контракты в границах.</p>
       </div>
       <div class="beat">
         <b>03 · Проверка самих тестов</b>
-        <h3>Тест действительно ловит сбой</h3>
-        <p>Мутационная проверка слегка ломает код и подтверждает, что новый тест реально реагирует.</p>
+        <h3>Мутации и честные вердикты</h3>
+        <p>Отличает <code>confirmed-regression</code> от <code>unchanged-behavior</code> и проверяет граничные условия мутациями (<code>fplint verify --counterfactual --mutate</code>).</p>
       </div>
     </div>
 
     <div class="invite-bar">
-      <strong>Честная гипотеза — ждём независимых замеров:</strong> по задумке Fplint экономит контекст, снижает число ошибок и поднимает качество кода. Мы открыто приветствуем <strong>независимые бенчмарки, проверки на реальных задачах и любую обратную связь</strong>.
+      <strong>Бенчмарк на реальных OSS Rust-проектах уже опубликован</strong> (<a href="https://github.com/Matrix6892/fplint/blob/main/eval/bc_pilot/REPORT_RUN3_REALWORLD.md">отчёт Stage 3 на GitHub</a>) — и мы по&#8209;прежнему открыто приветствуем <strong>независимые бенчмарки, проверки и обратную связь</strong>.
     </div>
 
     <p class="scope">
@@ -325,11 +325,11 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 cargo install --path .
 fplint init
 fplint doctor</pre>
-        <div class="step-row"><strong>Рабочий цикл (быстрая проверка файла → полный JSON → верификация)</strong><button type="button" class="key sm" data-copy="fplint --no-clippy src/domain.rs&#10;fplint check --format json&#10;fplint seal --check&#10;fplint verify --counterfactual --mutate --jobs 2 --base HEAD">Скопировать</button></div>
-        <pre class="cli">fplint --no-clippy src/domain.rs
-fplint check --format json
-fplint seal --check
-fplint verify --counterfactual --mutate --jobs 2 --base HEAD</pre>
+        <div class="step-row"><strong>Рабочий цикл (ревью патча → граф → границы → проверка JSON)</strong><button type="button" class="key sm" data-copy="fplint review HEAD&#10;fplint map src&#10;fplint init --boundaries&#10;fplint check --format json">Скопировать</button></div>
+        <pre class="cli">fplint review HEAD
+fplint map src
+fplint init --boundaries
+fplint check --format json</pre>
         <p style="margin-top:10px">В репозитории есть готовые адаптеры и хуки для Claude Code, Codex, T3 Code и Cursor (<code>hooks/codex-hook.md</code>, <code>hooks/cursor-rules.md</code>).</p>
       </div>
     </details>

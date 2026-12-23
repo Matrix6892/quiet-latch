@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiet Latch — Поставил и спокойно работаешь с ИИ</title>
-<meta name="description" content="Quiet Latch — растущий набор локальных инструментов для спокойной работы с ИИ: Broxy (расслабленный чат без утечки ключей), Fplint (Rust под голову машины, меньше контекста и ошибок), Scalens (база ошибок и сильных ходов именно под ваши модели).">
+<meta name="description" content="Quiet Latch — растущий набор локальных Rust-инструментов для спокойной работы с ИИ: Broxy (расслабленный чат без утечки ключей, защита Bash и Git) и Fplint (ревью патчей и проверка Rust токен за токеном).">
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="ru" href="ru.html">
 <style>
@@ -39,7 +39,6 @@ code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .lang a,.lang span{padding:4px 7px;text-decoration:none;color:var(--muted)}
 .lang .cur{background:var(--ink);color:var(--surface)}
 
-/* Hero: instant picture + hot-pie promise */
 .sec{padding:52px 0;border-bottom:1px solid var(--rule)}
 .hero{padding:40px 0 48px;border-bottom:1px solid var(--rule)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:center}
@@ -65,15 +64,15 @@ h3{font:700 19px/1.25 var(--sans);letter-spacing:-.015em}
 .key.sm{padding:7px 11px;font-size:11.5px;box-shadow:0 2px 0 var(--ink)}
 .key.copied{background:var(--green);color:#FFF}
 
-/* Visual Metaphor Cards */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}
 .card{
   border:1px solid var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--ink);
   display:flex;flex-direction:column;overflow:hidden;
 }
 .card.future{
+  grid-column:1 / -1;
   border-style:dashed;border-color:var(--rule-dark);background:var(--bay);box-shadow:none;
-  padding:28px;justify-content:center;gap:12px;
+  padding:22px 26px;flex-direction:row;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
 }
 .card-art{border-bottom:1px solid var(--ink);background:var(--canvas);overflow:hidden}
 .card-art img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .25s ease}
@@ -91,14 +90,12 @@ h3{font:700 19px/1.25 var(--sans);letter-spacing:-.015em}
 .quiet-link{font:600 13.5px/1 var(--sans);color:var(--muted);text-decoration:none}
 .quiet-link:hover{color:var(--orange-text)}
 
-/* Live 24fps Mini-Strip */
 .kinetic-strip{
   margin-top:26px;border:1px solid var(--ink);background:var(--surface);
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;
 }
 .kinetic-strip canvas{width:100%;height:auto;aspect-ratio:900/78;display:block}
 
-/* Ask your LLM */
 .llm-box{
   border:1px solid var(--ink);background:var(--surface);padding:22px;margin-top:20px;
   display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:22px;align-items:center;
@@ -106,7 +103,6 @@ h3{font:700 19px/1.25 var(--sans);letter-spacing:-.015em}
 .llm-pre{background:var(--ink);color:var(--surface);padding:13px 15px;font:400 12.5px/1.6 var(--mono);white-space:pre-wrap;margin-top:8px}
 .llm-links{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 
-/* Permission drawers */
 details.ask{border:1px solid var(--rule-dark);background:var(--surface);margin-top:10px}
 details.ask summary{
   list-style:none;cursor:pointer;padding:13px 16px;
@@ -120,7 +116,6 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 .ask-body p + p{margin-top:9px}
 .ask-body code{font-size:.87em;background:var(--bay);padding:1px 5px;border:1px solid var(--rule)}
 
-/* Licensing */
 .lic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
 .lic{border:1px solid var(--rule-dark);background:var(--surface);padding:20px 22px}
 .lic.paid{border-color:var(--ink);background:var(--bay)}
@@ -165,30 +160,28 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 
 <main>
 
-<!-- HERO: HOT PIE IN 3 SECONDS -->
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
       <p class="contract">Сначала — образ и польза за три секунды. Код и техподробности откроются только по вашему клику.</p>
       <h1>Поставил — и спокойно работаешь с ИИ.</h1>
       <p class="lead">
-        Три локальных инструмента, чтобы ключи не утекали в чат, Rust писался чище с первого раза, а агенты не наступали на одни и те же грабли дважды.
+        Локальные Rust&#8209;инструменты, чтобы ключи не утекали в чат и Git, а патчи и тесты на Rust проверялись честно и без лишнего шума.
       </p>
       <div class="actions">
-        <a href="#tools" class="key primary">Смотреть 3 инструмента ↓</a>
+        <a href="#tools" class="key primary">Смотреть инструменты ↓</a>
         <button type="button" class="key" id="heroCopy">Отдать моей LLM</button>
       </div>
     </div>
     <figure class="hero-art">
-      <img src="assets/hero-bench.jpg" alt="Три локальных прибора Quiet Latch на рабочем столе рядом с чашкой кофе: фильтр ключей, воронка в ровный рельс и картотека памяти">
+      <img src="assets/hero-bench.jpg" alt="Локальные приборы Quiet Latch на рабочем столе рядом с чашкой кофе">
     </figure>
   </div>
 </section>
 
-<!-- 3 VISUAL METAPHORS + GROWTH SLOT -->
 <section class="sec" id="tools">
   <div class="wrap">
-    <h2>Три состояния спокойствия. Набор будет расти.</h2>
+    <h2>Спокойная работа с ИИ. Полка с запасом на рост.</h2>
     <p class="sub">
       Как микроволновка: не нужно думать про герцы — просто ставите и получаете результат.
     </p>
@@ -200,11 +193,11 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
           <img src="assets/illu-broxy.jpg" alt="Рука спокойно нажимает Enter, локальный стеклянный фильтр задерживает ключи на столе и возвращает готовый ответ с адресом">
         </a>
         <div class="card-body">
-          <div class="card-meta"><span>01 · Чат без напряжения</span><span class="ver">Broxy 0.2.7</span></div>
+          <div class="card-meta"><span>01 · Чат и терминал без напряжения</span><span class="ver">Broxy 0.2.7</span></div>
           <h3>Broxy</h3>
           <p class="slogan">Пишите в ИИ всё расслабленно. Секреты и адреса останутся на вашем столе.</p>
           <p class="card-desc">
-            Не надо вычищать пароли и IP руками перед <code>Enter</code>. Broxy тихо спрячет их до отправки, а безопасный адрес сам вернёт в готовый ответ.
+            Не надо вычищать пароли и IP руками перед <code>Enter</code>. Broxy прячет их до отправки, возвращает безопасный адрес в ответ, защищает Bash&#8209;команды, сжимает логи в ОЗУ и ловит утечки перед Git&#8209;коммитом.
           </p>
           <div class="card-foot">
             <a href="broxy-ru.html" class="key sm primary">Посмотреть Broxy →</a>
@@ -223,9 +216,9 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
           <h3>Fplint</h3>
           <p class="slogan">Языки делали для людей. ИИ думает слово за словом.</p>
           <p class="card-desc">
-            Fplint выжимает из этого максимум: даёт агенту короткий ровный сигнал вместо простыни ошибок. Мы ожидаем меньше контекста, меньше ошибок и выше качество.
+            Проверяет патчи против базового коммита (<code>fplint review HEAD</code>), строит граф вызовов и эффектов, держит чистые крейты в границах и сжимает ошибки компилятора до ~160 токенов — ноль внешних зависимостей.
           </p>
-          <span class="note-tag">Приветствуем независимые бенчмарки, проверки и обратную связь.</span>
+          <span class="note-tag">Опубликован бенчмарк на реальных OSS Rust-проектах; приветствуем независимые проверки.</span>
           <div class="card-foot">
             <a href="fplint-ru.html" class="key sm primary">Посмотреть Fplint →</a>
             <a href="https://github.com/Matrix6892/fplint" class="quiet-link">GitHub (EN)</a>
@@ -233,44 +226,27 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
         </div>
       </article>
 
-      <!-- 03 SCALENS -->
-      <article class="card">
-        <a class="card-art" href="scalens-ru.html">
-          <img src="assets/illu-scalens.jpg" alt="Картотека запоминает ошибку флажком, и следующий маршрут спокойно обходит ловушку к галочке">
-        </a>
-        <div class="card-body">
-          <div class="card-meta"><span>03 · Память без повторов</span><span class="ver">Scalens v3.2</span></div>
-          <h3>Scalens</h3>
-          <p class="slogan">Одна и та же ошибка больше не сработает дважды.</p>
-          <p class="card-desc">
-            Когда одна модель управляет другой, опыт обычно теряется с концом чата. Scalens копит базу ошибок и сильных ходов именно под ваши модели и задачи.
-          </p>
-          <div class="card-foot">
-            <a href="scalens-ru.html" class="key sm primary">Посмотреть Scalens →</a>
-            <a href="https://github.com/Matrix6892/scalens" class="quiet-link">GitHub (EN)</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 04+ FUTURE -->
+      <!-- 03+ FUTURE -->
       <article class="card future">
-        <div class="card-meta"><span>04+ · Полка с запасом</span></div>
-        <h3>Не только три инструмента</h3>
-        <p class="card-desc">
-          Quiet Latch — открытая полка для локальных утилит работы с ИИ. Новые инструменты встанут сюда рядом под единым принципом, лицензией и файлом <code>llms.txt</code>.
-        </p>
+        <div>
+          <div class="card-meta" style="margin-bottom:6px"><span>03+ · Открытая полка</span></div>
+          <h3>Набор будет расти</h3>
+          <p class="card-desc" style="margin-top:4px;max-width:62ch">
+            Quiet Latch — открытая полка для локальных Rust&#8209;утилит работы с ИИ. Новые инструменты встанут сюда рядом под единым принципом, лицензией и файлом <code>llms.txt</code>.
+          </p>
+        </div>
+        <a href="https://github.com/Matrix6892/quiet-latch" class="key sm">Репозиторий набора →</a>
       </article>
     </div>
 
-    <!-- 24-FPS LIVE KINETIC OVERVIEW -->
-    <div class="kinetic-strip" aria-label="Живая анимация работы трёх инструментов">
-      <canvas id="hubAnim" width="900" height="78" role="img" aria-label="Анимация 24 кадра в секунду: фильтр ключей, ровный рельс токенов и обход отмеченной ошибки"></canvas>
+    <!-- 24-FPS LIVE KINETIC OVERVIEW (2 PANELS) -->
+    <div class="kinetic-strip" aria-label="Живая анимация работы инструментов">
+      <canvas id="hubAnim" width="900" height="78" role="img" aria-label="Анимация 24 кадра в секунду: фильтр ключей Broxy и ровный рельс токенов Fplint"></canvas>
       <button type="button" class="key sm" id="animToggle">Пауза</button>
     </div>
   </div>
 </section>
 
-<!-- ASK YOUR LLM -->
 <section class="sec" id="for-llms">
   <div class="wrap">
     <h2>Пусть ваша LLM сама объяснит и поставит</h2>
@@ -278,7 +254,7 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
     <div class="llm-box">
       <div>
         <span class="card-meta">Запрос для ChatGPT / Claude / Cursor / Codex</span>
-        <pre class="llm-pre" id="llmPrompt">Прочитай описание Quiet Latch (llms.txt / llms-full.txt) и простыми словами объясни, какой из инструментов — Broxy, Fplint или Scalens — даст мне пользу первым. Задай один вопрос о моей работе и помоги безопасно попробовать его локально.</pre>
+        <pre class="llm-pre" id="llmPrompt">Прочитай описание Quiet Latch (llms.txt / llms-full.txt) и простыми словами объясни, какой из инструментов — Broxy или Fplint — даст мне пользу первым. Задай один вопрос о моей работе и помоги безопасно попробовать его локально.</pre>
       </div>
       <div class="llm-links">
         <button type="button" class="key primary" id="copyLlm">Скопировать запрос</button>
@@ -288,16 +264,15 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
     </div>
 
     <details class="ask">
-      <summary><span>Для инженеров: MCP, JSON и интерфейсы агентов</span><span class="plus">Открыть +</span></summary>
+      <summary><span>Для инженеров: JSON, CLI и интерфейсы агентов</span><span class="plus">Открыть +</span></summary>
       <div class="ask-body">
-        <p><strong>Общее для всех:</strong> <code>llms.txt</code>, <code>llms-full.txt</code> и <code>SKILL.md</code>.</p>
-        <p><strong>Scalens</strong> поставляется со встроенным MCP&#8209;сервером (ведущая модель вызывает исполнителей и читает квитанции). <strong>Fplint</strong> работает через быстрый CLI <code>--format json</code> и хуки редакторов. <strong>Broxy</strong> намеренно без MCP для самого прокси — модель не должна управлять собственным фильтром безопасности.</p>
+        <p><strong>Общее для всех:</strong> <code>llms.txt</code>, <code>llms-full.txt</code> и машиночитаемые CLI&#8209;контракты.</p>
+        <p><strong>Fplint</strong> работает через быстрый CLI (<code>fplint review --format json</code>, <code>fplint check --format json</code>) и готовые хуки редакторов. <strong>Broxy</strong> поставляется с <code>SKILL.md</code> и намеренно без MCP для самого прокси — модель не должна управлять собственным фильтром безопасности.</p>
       </div>
     </details>
   </div>
 </section>
 
-<!-- WHY BUILD OUR OWN (CALM, ON DEMAND) -->
 <section class="sec" id="why">
   <div class="wrap">
     <h2>Похожие решения уже есть</h2>
@@ -306,20 +281,15 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
     </p>
     <details class="ask">
       <summary><span>Broxy: ключ разрезало между двумя сетевыми пакетами</span><span class="plus">Читать +</span></summary>
-      <div class="ask-body"><p>Обычный фильтр смотрит каждый сетевой пакет отдельно и пропускает ключ, разорванный пополам. Broxy придерживает край до прихода продолжения, разбирает JSON и не пропускает ключ даже по одному байту — а безопасный IP возвращает в ответ у вас.</p></div>
+      <div class="ask-body"><p>Обычный фильтр смотрит каждый сетевой пакет отдельно и пропускает ключ, разорванный пополам. Broxy придерживает край до прихода продолжения, разбирает JSON, не пропускает ключ даже по одному байту (0,043 мс p50), а безопасный IP возвращает в ответ у вас.</p></div>
     </details>
     <details class="ask">
-      <summary><span>Fplint: почему простыня ошибок ломает работу агента</span><span class="plus">Читать +</span></summary>
-      <div class="ask-body"><p>Увидев 40 строк каскадных ошибок Rust, модель часто вставляет лишние <code>.clone()</code> или молча меняет сигнатуру функции. Fplint сжимает сигнал до ~160 токенов, держит контракты под печатью и проверяет тесты мутациями.</p></div>
-    </details>
-    <details class="ask">
-      <summary><span>Scalens: почему опыт не должен сгорать в конце чата</span><span class="plus">Читать +</span></summary>
-      <div class="ask-body"><p>Когда одна модель управляет другой без памяти, те же грабли всплывают в каждой новой задаче. Scalens согласует суть до кода, изолирует исполнителей, проверяет работу другой моделью и сохраняет доказанные классы ошибок и сильные ходы.</p></div>
+      <summary><span>Fplint: зелёный cargo test ещё не доказывает, что баг пойман</span><span class="plus">Читать +</span></summary>
+      <div class="ask-body"><p>Два патча оба проходят <code>cargo test</code>, но один тест вообще не ловил исходную ошибку. <code>fplint review HEAD</code> прогоняет изменённые тесты против базового коммита, строит граф вызовов и эффектов, а при поломке сжимает каскад ошибок компилятора до ~160 токенов.</p></div>
     </details>
   </div>
 </section>
 
-<!-- LICENSING -->
 <section class="sec" id="licensing">
   <div class="wrap">
     <h2>Понятная лицензия</h2>
@@ -340,7 +310,7 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
         <ul>
           <li>Для работы в бизнесе и платных проектах требуется коммерческая лицензия</li>
           <li>Поддерживает развитие всего набора Quiet Latch</li>
-          <li>Черновик текста: <a href="github-kit/LICENSE-NONCOMMERCIAL.md">LICENSE-NONCOMMERCIAL.md</a></li>
+          <li>Текст лицензии: <a href="github-kit/LICENSE-NONCOMMERCIAL.md">LICENSE-NONCOMMERCIAL.md</a></li>
         </ul>
       </div>
     </div>
@@ -351,7 +321,7 @@ details.ask[open] summary{border-bottom:1px solid var(--rule);background:var(--b
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <span><strong>Quiet Latch</strong> · Broxy 0.2.7 · Fplint 0.9.1 · Scalens v3.2</span>
+    <span><strong>Quiet Latch</strong> · Broxy 0.2.7 · Fplint 0.9.1</span>
     <span><a href="llms.txt">llms.txt</a> · <a href="index.html" lang="en" hreflang="en">English (EN)</a></span>
   </div>
 </footer>
@@ -369,11 +339,11 @@ function copyPrompt(btn){
 document.getElementById('copyLlm').addEventListener('click',function(){ copyPrompt(this); });
 document.getElementById('heroCopy').addEventListener('click',function(){ copyPrompt(this); });
 
-/* Smooth 24-fps kinetic triptych animation */
+/* Smooth 24-fps 2-panel kinetic animation (Broxy + Fplint) */
 var cv = document.getElementById('hubAnim');
 var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
 var running = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-var frame = 0, lastTs = 0, FPS_MS = 1000 / 24;
+var frame = 64, lastTs = 0, FPS_MS = 1000 / 24;
 
 function draw(f){
   if(!ctx) return;
@@ -381,59 +351,50 @@ function draw(f){
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle = '#FAF9F5'; ctx.fillRect(0,0,w,h);
 
-  /* Dividers for 3 mini-stages */
+  /* Center divider */
   ctx.strokeStyle = '#D6D1C6'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(300,8); ctx.lineTo(300,h-8); ctx.moveTo(600,8); ctx.lineTo(600,h-8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(450,8); ctx.lineTo(450,h-8); ctx.stroke();
 
-  /* Stage 1 (Broxy): packet glides through amber filter, key drops safely, green returns */
-  ctx.fillStyle = '#5A5E66'; ctx.font = '600 10px monospace'; ctx.fillText('01 BROXY · КЛЮЧ ДОМА', 14, 16);
-  ctx.strokeStyle = '#BCB6A9'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(20, 44); ctx.lineTo(276, 44); ctx.stroke();
-  ctx.strokeStyle = '#141517'; ctx.lineWidth = 1.5;
-  ctx.strokeRect(128, 26, 36, 36);
-  ctx.fillStyle = 'rgba(224,79,29,0.14)'; ctx.fillRect(129, 27, 34, 34);
-  var bx = 20 + t * 240;
-  ctx.fillStyle = bx > 146 ? '#13653E' : '#141517';
-  ctx.fillRect(bx, 38, 18, 12);
-  if(t > 0.48){
-    var dropY = Math.min(54, 42 + (t - 0.48) * 50);
-    ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(146, dropY, 4.5, 0, Math.PI*2); ctx.fill();
+  /* Stage 1 (Broxy): packet glides through amber filter, key drops safely, green continues */
+  ctx.fillStyle = '#5A5E66'; ctx.font = '600 10.5px monospace'; ctx.fillText('01 BROXY · КЛЮЧ ДОМА, АДРЕС ВОЗВРАЩАЕТСЯ', 16, 17);
+  ctx.strokeStyle = '#BCB6A9'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(22, 46); ctx.lineTo(426, 46); ctx.stroke();
+  ctx.strokeStyle = '#141517'; ctx.lineWidth = 1.6;
+  ctx.strokeRect(200, 26, 44, 40);
+  ctx.fillStyle = 'rgba(224,79,29,0.14)'; ctx.fillRect(201, 27, 42, 38);
+  var bx = 24 + t * 380;
+  ctx.fillStyle = bx > 222 ? '#13653E' : '#141517';
+  ctx.fillRect(bx, 39, 22, 14);
+  if(t > 0.50){
+    var dropY = Math.min(57, 44 + (t - 0.50) * 52);
+    ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(222, dropY, 5, 0, Math.PI*2); ctx.fill();
   } else {
-    ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(bx + 9, 44, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(bx + 11, 46, 4.5, 0, Math.PI*2); ctx.fill();
   }
 
   /* Stage 2 (Fplint): messy chaos on left -> clean token blocks gliding on straight rail */
-  ctx.fillStyle = '#5A5E66'; ctx.fillText('02 FPLINT · РОВНЫЙ РЕЛЬС', 314, 16);
-  ctx.strokeStyle = '#141517'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(360,28); ctx.lineTo(404,40); ctx.lineTo(404,52); ctx.lineTo(360,64); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = '#5A5E66'; ctx.fillText('02 FPLINT · РОВНЫЙ РЕЛЬС И ПРОВЕРКА ПАТЧА', 468, 17);
+  ctx.strokeStyle = '#141517'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(548,26); ctx.lineTo(604,40); ctx.lineTo(604,54); ctx.lineTo(548,68); ctx.closePath(); ctx.stroke();
   ctx.fillStyle = '#E04F1D';
-  for(var i=0;i<3;i++){
-    var jx = 324 + ((f*2 + i*14) % 34), jy = 34 + ((i*11 + Math.sin(f/4+i)*6));
-    ctx.fillRect(jx, jy, 7, 7);
+  for(var i=0;i<4;i++){
+    var jx = 482 + ((f*2 + i*16) % 58), jy = 32 + ((i*9 + Math.sin(f/4+i)*6));
+    ctx.fillRect(jx, jy, 8, 8);
   }
-  ctx.strokeStyle = '#141517'; ctx.beginPath(); ctx.moveTo(404,46); ctx.lineTo(582,46); ctx.stroke();
-  for(var k=0;k<5;k++){
-    var rx = 412 + ((k * 34 + f * 1.6) % 166);
+  ctx.strokeStyle = '#141517'; ctx.beginPath(); ctx.moveTo(604,47); ctx.lineTo(876,47); ctx.stroke();
+  for(var k=0;k<6;k++){
+    var rx = 616 + ((k * 44 + f * 1.8) % 248);
     ctx.fillStyle = k % 2 === 0 ? '#13653E' : '#EAE7DF';
-    ctx.fillRect(rx, 38, 14, 16);
-    ctx.strokeRect(rx, 38, 14, 16);
+    ctx.fillRect(rx, 38, 18, 18);
+    ctx.strokeRect(rx, 38, 18, 18);
   }
-
-  /* Stage 3 (Scalens): flagged red pitfall -> smooth green bypass arc to checkmark */
-  ctx.fillStyle = '#5A5E66'; ctx.fillText('03 SCALENS · БЕЗ ПОВТОРА ОШИБКИ', 614, 16);
-  ctx.fillStyle = '#E04F1D'; ctx.beginPath(); ctx.arc(740, 56, 7, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#13653E'; ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.moveTo(628, 56); ctx.quadraticCurveTo(740, 16, 858, 52); ctx.stroke();
-  var u = t, qx = (1-u)*(1-u)*628 + 2*(1-u)*u*740 + u*u*858, qy = (1-u)*(1-u)*56 + 2*(1-u)*u*16 + u*u*52;
-  ctx.fillStyle = '#141517'; ctx.beginPath(); ctx.arc(qx, qy, 5, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#13653E'; ctx.beginPath(); ctx.arc(868, 52, 8, 0, Math.PI*2); ctx.fill();
 }
 
 function tick(ts){
   if(running && ts - lastTs >= FPS_MS){ lastTs = ts; frame++; draw(frame); }
   if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
 }
-frame = 64; draw(frame);
+draw(frame);
 if(typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
 var tog = document.getElementById('animToggle');
 tog.textContent = running ? 'Пауза' : 'Пуск';

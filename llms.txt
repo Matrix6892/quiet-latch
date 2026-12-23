@@ -1,26 +1,24 @@
 # Quiet Latch
 
-> Local-first Rust tools that make everyday work with AI calm and predictable: Broxy keeps secrets on your desk, Fplint feeds Rust agents a straight token-by-token signal, and Scalens builds a living memory of mistakes and strong moves for your models. Designed as a growing collection beyond these first three tools.
+> Local-first Rust tools that make everyday work with AI calm and predictable: Broxy keeps secrets on your desk and out of Git, and Fplint reviews Rust patches against base commits while feeding agents a straight token-by-token signal. Designed as an open-ended shelf for future local utilities.
 
 ## Products
 
-- [Broxy (0.2.7)](broxy.html): Local gateway between your AI client and cloud model. Talk to AI relaxed: detected API keys, passwords, and private IPs stay on your laptop; safe addresses return locally in the finished reply. Also compresses huge logs in daemon RAM, validates JSON/YAML/TOML/SQL, verifies SHA-256 bit-exact, guards Bash AST commands, and snapshots files before risky edits.
-- [Fplint (0.9.1)](fplint.html): Zero-dependency Rust verifier built for token-by-token AI coding. Programming languages were built for human minds; AI thinks token by token. Fplint turns compiler cascades into ~160-token repair packets, seals public contracts (`fplint seal`), and mutation-tests edits (`fplint verify --counterfactual --mutate`). Designed for less context, fewer mistakes, and higher code quality — independent benchmarks, checks, and feedback are warmly welcomed.
-- [Scalens (v3.2)](scalens.html): Rust-backed multi-agent orchestration with built-in MCP server. Builds a living memory of mistakes and strong moves tailored to your models and tasks so the same mistake never works twice, paired with upfront product alignment (refuses a bare "yes"), isolated git worktrees, and independent cross-model QA with receipts.
+- [Broxy (0.2.7)](broxy.html) · [GitHub](https://github.com/Matrix6892/broxy): Local security gateway between your AI client and cloud model. Talk to AI relaxed: detected API keys, passwords, and private IPs stay on your laptop while safe addresses return locally in the reply. Includes Bash AST & Git leak guards (`broxy check`), bounded-RAM log compression (`broxy log triage`/`slice`/`grep`), safe diagnostic projections (`--project`/`--handoff`), offline `verify-file`/`diff`/`validate`, and off-worktree snapshots (`snapshot`/`rollback`).
+- [Fplint (0.9.1)](fplint.html) · [GitHub](https://github.com/Matrix6892/fplint): Zero-dependency Rust counterfactual patch reviewer and verifier for AI coding agents. Replays changed tests against the base revision (`fplint review HEAD`), maps source-level call & effect graphs (`map`, `graph`, `context`), audits compiler-enforced pure-crate boundaries (`init --boundaries`, `doctor`), compacts compiler errors to ~160 tokens, seals contracts (`seal`), and mutation-tests edits (`verify`). Real-world OSS Rust Stage 3 benchmark published; independent checks and feedback welcomed.
 
 ## Full Documentation & Agent Interface
 
-- [Full LLM reference](llms-full.txt): Detailed capabilities, factual boundaries, verified CLI commands, MCP architecture notes, and onboarding guidance.
-- [Russian hub](ru.html) · [English hub](index.html)
-- [Broxy RU](broxy-ru.html) · [Fplint RU](fplint-ru.html) · [Scalens RU](scalens-ru.html)
+- [Full LLM reference](llms-full.txt): Detailed capabilities, factual boundaries, verified CLI commands, and onboarding guidance.
+- [English hub](index.html) · [Russian hub](ru.html)
+- [Broxy RU](broxy-ru.html) · [Fplint RU](fplint-ru.html)
 
 ## GitHub Publication Kit (English only)
 
 - [Quiet Latch suite README](github-kit/README-bundle.md)
 - [Broxy README](github-kit/README-broxy.md)
 - [Fplint README](github-kit/README-fplint.md)
-- [Scalens README](github-kit/README-scalens.md)
-- [License draft (Non-Commercial Source-Available + Paid Commercial)](github-kit/LICENSE-NONCOMMERCIAL.md)
+- [License (Non-Commercial Source-Available + Paid Commercial)](github-kit/LICENSE-NONCOMMERCIAL.md)
 
 ## Licensing Summary
 

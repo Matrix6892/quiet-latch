@@ -1,8 +1,8 @@
 # Broxy (`0.2.7`)
 
-> Talk to AI completely relaxed — detected API keys, passwords, and private IPs stay on your laptop while safe addresses return locally in the reply. Part of the **Quiet Latch** suite.
+> Talk to AI completely relaxed — detected API keys, passwords, and private IPs stay on your laptop while safe addresses return locally in the reply, backed by Bash AST & Git leak guards and RAM-bounded log compression. Part of the **Quiet Latch** suite.
 
-**GitHub Description:** `Local-first Rust gateway for AI clients: keeps detected secrets and private IPs on your laptop, restores safe addresses locally, compresses logs in RAM, and guards Bash AST commands.`
+**GitHub Description:** `Local-first Rust security gateway for AI clients & coding agents: keeps secrets and private IPs local, restores safe addresses, guards Bash AST & Git leaks, and compacts logs in RAM.`
 
 **Suggested GitHub Topics:** `rust`, `ai-security`, `privacy`, `local-proxy`, `llm-tools`, `secret-scanning`, `bash-ast`, `developer-tools`, `quiet-latch`
 
@@ -10,45 +10,13 @@
 
 ## What Broxy Does
 
-Broxy sits locally between your AI client (or CLI coding agent) and the cloud model API:
-
-1. **Secrets stay home:** Detected API keys, database URLs, JWTs, passwords, and private IPs are replaced with handles before leaving your machine — even when split across TCP/SSE packets or JSON-escaped (`\u0073k-...`).
-2. **Safe addresses snap back:** Internal IPs and hostnames (`env_*`) are automatically restored on your screen when the reply comes back; secrets (`sec_*`) remain sealed permanently.
-3. **Noise stays small:** `broxy run` keeps up to **512 KiB of build output per run in daemon RAM** (32 MiB/session budget, 30-min TTL — secrets never touch disk) and hands the model a compact error digest.
-4. **Precision offline utilities:** `broxy verify-file`, `broxy diff`, `broxy eq`, and `broxy validate <json|yaml|toml|sql>` stream files in bounded memory (verified on 256 MiB using ~5 MiB RAM).
-5. **Bash AST guard & atomic snapshots:** Parses shell syntax via `tree-sitter-bash` to block destructive commands (`rm -rf "$HOME"`, quote-obfuscated `r"m" -rf /`) while letting prose pass (`echo "rm -rf /"`). Rejects bypass flags (`--no-ast`, `--disable-guard`) and snapshots files outside the Git worktree (`broxy run --snapshot <file> -- <cmd>`, `broxy rollback`).
-
-## Scope & Honest Boundaries
-
-- **Platforms:** Linux and macOS (Windows via WSL).
-- **Default watched AI hosts:** `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`, `api.x.ai`, `openrouter.ai`, `api.deepseek.com`, `opencode.ai`, `*.opencode.ai`.
-- **What it does not touch:** Arbitrary browser tabs and arbitrary personal names in free-form prose.
-- **No MCP on the proxy by design:** An untrusted model should never hold a tool handle to its own security filter.
-- **Measured latency:** `0.057 ms` p50 scanner and `0.440 ms` HTTP e2e via `broxy bench` on the `0.2.0` 6.5 MiB static Linux musl release build.
-
-## Quick Start
-
-```sh
-# 1. Try offline on synthetic data (writes nothing to disk)
-broxy demo
-
-# 2. Preview installation plan
-broxy install --dry-run
-
-# 3. Install, load shell env, and verify (on macOS, start the proxy as prompted first)
-broxy install
-. "${XDG_CONFIG_HOME:-$HOME/.config}/broxy/env.sh"
-broxy doctor
-
-# 4. Isolate sessions or wipe immediately
-BROXY_SESSION_ID="session-1" broxy burn
-broxy uninstall
-```
-
-## Agent Integration
-
-Give your coding agent the repository's verbatim [`SKILL.md`](../../SKILL.md) (or point it at Quiet Latch's [`llms.txt`](../llms.txt)).
+1. **Secrets stay home:** Detected API keys, database URLs, JWTs, PEM keys, passwords, and private IPs turn into `{{ref:...}}` handles before leaving your machine — even split across 1-byte TCP/SSE frames or JSON-escaped (`\u0073k-...`).
+2. **Safe addresses snap back:** Internal IPs and hostnames (`env_*`) restore locally on your screen when the reply returns; tainted secrets (`sec_*`, `pem_*`, `jwt_*`) stay sealed in `mlock`ed, `zeroize`d daemon RAM.
+3. **Noise stays small:** `broxy run` buffers up to **512 KiB per run in daemon RAM** (32 MiB shared budget, 30-min TTL) and returns compact error digests (`log triage`, `log slice`, `log grep`, plus `--raw` and compact 1-line JSON passthrough).
+4. **Git leak gate & safe projections:** `broxy check` catches secrets before Git commits; `broxy scan --project` / `--handoff` projects safe cross-agent diagnostics.
+5. **Bash AST guard, offline precision ops & atomic snapshots:** `tree-sitter-bash` blocks destructive/obfuscated shell commands, `verify-file`/`diff`/`eq`/`validate` stream in bounded RAM, and `snapshot`/`rollback` keep atomic backups outside Git.
+6. **Measured latency (`0.2.7` static Linux musl `6.8 MiB` via `broxy bench`):** `0.043 ms` p50 scanner, `0.028 ms` p50 Bash AST, `0.251 ms` p50 HTTP e2e, `0.239 ms` p50 SSE stream.
 
 ## License
 
-Source-available under the **Quiet Latch Source-Available Non-Commercial License (No Code Reuse)**. Free to read, compile, and run locally for non-commercial use; no code reuse or redistribution; commercial use requires a paid commercial license. See [`LICENSE-NONCOMMERCIAL.md`](LICENSE-NONCOMMERCIAL.md).
+Source-available under the **Quiet Latch Source-Available Non-Commercial License (No Code Reuse)**. See [`LICENSE-NONCOMMERCIAL.md`](LICENSE-NONCOMMERCIAL.md).

@@ -1,37 +1,39 @@
 # Quiet Latch — Full LLM Reference
 
-Quiet Latch is an extensible suite of local-first Rust instruments built to make working with AI models and coding agents calm, safe, and repeatable. It currently includes three standalone tools — **Broxy**, **Fplint**, and **Scalens** — with an open shelf designed to hold more local utilities under the same simplicity, licensing, and `llms.txt` conventions.
+Quiet Latch is an extensible suite of local-first Rust instruments built to make working with AI models and coding agents calm, safe, and repeatable. It currently ships two standalone public tools — **Broxy** (`0.2.7`) and **Fplint** (`0.9.1`) — with an open shelf designed to hold additional local utilities under the same design restraint, licensing, and `llms.txt` conventions.
 
 ---
 
 ## Quick Decision Guide (When an LLM Helps a User Pick First)
 
 Ask one short question about the user's daily friction, then recommend one starting tool:
-1. **"I hesitate before pasting logs, `.env` snippets, configs, or private IPs into AI chats, or I worry about agent shell commands."** → Start with **Broxy**.
-2. **"My AI coding agent burns context on cascading Rust compiler errors, inserts blind `.clone()`, or silently drifts public signatures."** → Start with **Fplint**.
-3. **"One model manages another, lessons vanish when the chat ends, or parallel agents build the wrong thing and repeat the same mistakes."** → Start with **Scalens**.
+1. **"I hesitate before pasting logs, `.env` snippets, configs, or private IPs into AI chats, or I worry about agent shell commands and Git secret leaks."** → Start with **Broxy**.
+2. **"I want to prove a Rust patch's regression test actually caught the bug, inspect call/effect graphs, enforce pure-crate boundaries, or shrink Rust compiler noise for an AI coding agent."** → Start with **Fplint**.
 
 ---
 
 ## 1. Broxy (`0.2.7`)
 
+- **Repository:** https://github.com/Matrix6892/broxy
+- **Page:** https://matrix6892.github.io/quiet-latch/broxy.html
+
 ### Core Promise
-Talk to AI completely relaxed: detected API keys, passwords, database URLs, JWTs, and private IPs stay on your laptop before traffic leaves the machine, while safe internal addresses (`env_*`) are restored automatically into the reply on your screen.
+Talk to AI completely relaxed: detected API keys, passwords, database URLs, JWTs, PEM keys, and private IPs stay on your laptop before traffic leaves the machine, while safe internal addresses (`env_*`) are restored automatically into the reply on your screen.
 
 ### Scope & Honest Boundaries
 - Protects AI clients and CLI agents routed through Broxy on **Linux and macOS** (Windows via WSL).
 - Default watched AI hosts: `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`, `api.x.ai`, `openrouter.ai`, `api.deepseek.com`, `opencode.ai`, `*.opencode.ai`.
 - Does **not** intercept arbitrary browser tabs or mask arbitrary human personal names in free-form prose.
-- Holds partial secret prefixes across split TCP/SSE frames and decodes JSON escapes (`\u0073k-...`) before forwarding.
-- **No MCP server on the proxy by design:** an untrusted model should never hold an MCP control handle to its own security filter.
+- Holds partial secret prefixes across 1-byte TCP/SSE frames and decodes JSON escapes (`\u0073k-...`) before forwarding.
+- **No MCP server on the proxy by design:** an untrusted model must never hold an MCP control handle to its own security filter.
 
 ### Key Capabilities
-- **Secret sealing & safe-address rehydration:** `sec_*` handles stay sealed permanently; `env_*` handles restore locally on return.
-- **Bounded-RAM LogStore:** `broxy run` retains up to **512 KiB per run in daemon RAM** (32 MiB/session budget, 30-min TTL — secrets never touch disk) and returns a compact error summary (e.g., 50,014 → 120 tokens on a 10,000-line demo log). Inspect slices via `broxy log slice "<ref>" 1..5` or `broxy log grep "<ref>" 'pattern'`.
+- **Secret sealing & safe-address rehydration:** `sec_*`, `pem_*`, and `jwt_*` stay sealed permanently in `mlock`ed, `zeroize`d daemon RAM; `env_*` restores locally on return.
+- **Bounded-RAM LogZoom & Triage:** `broxy run` retains up to **512 KiB per run in daemon RAM** (32 MiB/session budget, 30-min TTL — secrets never touch disk) and returns a compact error digest (`broxy log triage`, `broxy log slice`, `broxy log grep`, plus `broxy run --raw` and automatic compact 1-line JSON `<= 16 KiB` passthrough).
+- **Git leak gate & safe projections:** `broxy check` catches secrets before Git commits; `broxy scan --project` and `--handoff` summarize fleet health and cross-agent diagnostics safely; `broxy feedback` records local zero-trace aggregate counters.
 - **Precision offline checks:** `broxy eq <a> <b>`, `broxy verify-file <file> <sha256_or_ref>`, `broxy diff <a> <b>`, `broxy validate <json|yaml|toml|sql> [file]` (streaming bounded memory — verified on 256 MiB using ~5 MiB RAM).
-- **Bash AST guard & atomic snapshots:** `tree-sitter-bash` distinguishes prose (`echo "rm -rf /"`) from destructive commands (`rm -rf "$HOME"`, quote-obfuscated `r"m" -rf /`), inspects OpenAI/Anthropic streaming tool calls on configured HTTPS flows, and rejects bypass flags (`--no-ast`, `--disable-guard`, `--no-tool-guard`). Snapshots store copies outside the Git worktree (`broxy run --snapshot <file> -- <cmd>`, `broxy rollback [tx_id]`).
-- **Session isolation & teardown:** Set `BROXY_SESSION_ID` or `BROXY_SESSION_FILE`; wipe with `broxy burn` (`zeroize` + `mlock` where supported).
-- **Performance reference:** Measured on `0.2.0` 6.5 MiB static Linux musl release build via `broxy bench`: `0.057 ms` p50 scanner latency, `0.440 ms` HTTP end-to-end.
+- **Bash AST guard & atomic snapshots:** `tree-sitter-bash` distinguishes prose (`echo "rm -rf /"`) from destructive commands (`rm -rf "$HOME"`, quote-obfuscated `r"m" -rf /`), inspects OpenAI/Anthropic streaming tool calls on watched HTTPS flows, rejects bypass flags (`--no-ast`, `--disable-guard`, `--no-redact`), and snapshots files outside the Git worktree (`broxy run --snapshot <file> -- <cmd>`, `broxy rollback [tx_id]`).
+- **Measured latency (`0.2.7` static Linux musl `6.8 MiB` release build via `broxy bench`):** `0.043 ms` p50 scanner (`8 KiB`), `0.028 ms` p50 Bash AST, `0.251 ms` p50 HTTP e2e, `0.239 ms` p50 SSE stream.
 
 ### Verified Safe First Commands
 ```sh
@@ -47,67 +49,41 @@ broxy burn                 # Wipe active session secrets
 
 ## 2. Fplint (`0.9.1`)
 
-### Core Promise
-Programming languages were built for human minds juggling objects non-linearly; AI thinks token by token. Fplint squeezes the maximum out of that reality — turning noisy Rust compiler cascades into a short, steady token-by-token repair signal (~160-token budget), locking public contracts under a seal, and mutation-testing edits.
+- **Repository:** https://github.com/Matrix6892/fplint
+- **Page:** https://matrix6892.github.io/quiet-latch/fplint.html
 
-### Hypothesis & Benchmark Invitation
-Fplint is designed to deliver **less context usage, fewer mistakes, and higher Rust code quality**. Independent benchmarks, third-party verification, and candid feedback are explicitly welcomed.
+### Core Promise
+Programming languages were built for human minds juggling objects non-linearly; AI thinks token by token. Fplint gives both humans and Rust coding agents zero-config counterfactual patch review (`fplint review HEAD`), source-level call & effect graphs, compiler-enforced pure-crate boundaries, and ~160-token repair packets — with **zero runtime dependencies**.
+
+### Benchmarks & Feedback
+Real-world OSS Rust Stage 3 benchmark results and pre-registered Arm B vs Arm C protocols are published in the repository (`eval/bc_pilot/REPORT_RUN3_REALWORLD.md`, `docs/BENCHMARK_BC.md`). Independent benchmarks, third-party checks, and candid feedback are warmly welcomed.
 
 ### Scope & Honest Boundaries
-- Built for Cargo / Rust projects with **zero runtime dependencies** (`[dependencies]` empty in `Cargo.toml`) — compiles in seconds and runs offline.
-- Honest exit codes: `0` clean, `1` code or rule violation, `2` incomplete analysis (never misreported as green).
-- Primary agent interface: fast CLI `--format json` plus editor hooks (`hooks/codex-hook.md`, `hooks/cursor-rules.md`).
+- Built for Cargo / Rust projects with **zero runtime dependencies** (`[dependencies]` empty in `Cargo.toml`) — compiles in seconds and runs completely offline.
+- Honest exit codes: `0` clean, `1` code or policy violation, `2` incomplete analysis (never misreported as green).
+- Primary agent interface: fast JSON CLI (`fplint review --format json`, `fplint check --format json`) plus editor hooks (`hooks/codex-hook.md`, `hooks/cursor-rules.md`).
 
-### Seven Principles (`P1–P7`) & Verification
-- `P1` Contract before body (`fplint obligations --format json` tracks `todo!()`).
-- `P2` Failure is a value (`Result` / `?` instead of `unwrap` or panics).
-- `P3` States visible in types (exhaustive `match`, validated constructors).
-- `P4` Numbers have bounds (`From` / `TryFrom` over silent `as`).
-- `P5` Single data owner (exact borrow-conflict coordinates without blind `.clone()`).
-- `P6` Decision separated from effect (pure `domain/` & `core/`).
-- `P7` Functions read whole (named stages over sprawling chains).
-- **Contract sealing:** `fplint seal`, `fplint seal --check`, intentional reopen via `fplint seal --reopen NAME --reason "..."`.
-- **Counterfactual mutation verification:** `fplint verify --counterfactual --mutate --jobs 2 --base HEAD`.
+### Core Capabilities
+- **Counterfactual patch review (`fplint review HEAD`, `main..fix`, `--merge-base main --format json`):** Overlays candidate test code onto the base commit to distinguish `confirmed-regression` (assertion or stdlib `prod-panic`) from `unchanged-behavior`, `inconclusive`, and `flaky`.
+- **Call & effect graph (`fplint map`, `fplint graph SYMBOL --full`, `fplint context FILE:LINE`):** Source-level call/effect visibility preserving `UNKNOWN` honestly alongside observed effects.
+- **Compiler-enforced pure-crate boundaries (`fplint init --boundaries`, `pure_crate_allowlist`, `fplint doctor`):** Audits transitive `cargo metadata` dependencies, `clippy.toml` disallowed items, and `#![forbid(...)]` / `[lints]` / `[workspace.lints]`.
+- **Compact repair packets (`~160` tokens), sealed contracts (`fplint seal`), and mutation checks (`fplint verify --counterfactual --mutate`)** across principles `P1–P7`.
 
 ### Verified First Commands
 ```sh
-rustup component add clippy
-cargo install --path .
-fplint init
+cargo install --path . --locked
+fplint review HEAD
+fplint map src
+fplint init --boundaries
 fplint doctor
-fplint --no-clippy src/domain.rs
 fplint check --format json
-fplint seal --check
-fplint verify --counterfactual --mutate --jobs 2 --base HEAD
-```
-
----
-
-## 3. Scalens (`v2`)
-
-### Core Promise
-When one AI model manages another, lessons normally evaporate as soon as the chat closes. Scalens accumulates a living **memory of mistakes and strong moves tailored specifically to your models and tasks**, so the same mistake never works twice — backed by upfront product alignment, isolated git worktrees, and independent cross-model QA with receipts.
-
-### Architecture & Agent Interface
-- **Rust runtime + built-in MCP server + `$scalens` skill:** Unlike a security proxy, an orchestrator genuinely benefits from MCP so a lead agent (Claude Code, Codex, T3 Code) can launch isolated workers, resume long runs, inspect durable `job_id` receipts, and record/compress memory across sessions.
-- Models and harnesses remain swappable adapters.
-
-### Working Today vs Planned Roadmap
-- **Working today:** Rust CLI and MCP server, Product Alignment gate (refuses a bare "yes" until real product options are chosen), frozen brief linter (`scalens-v2 brief lint`), isolated git worktrees and write scopes, durable local `job_id` receipts (model, outcome, timing), bounded local `p00` delivery to a verified local commit, and cross-project failure-class & strong-move memory (`scalens-v2 memory record` / `memory compress`).
-- **Planned roadmap:** Unattended remote Git/PR autopilot, cross-host routing, and automatic prompt promotion remain planned; final acceptance and push/PR stay with Root and the user.
-
-### Verified Check Commands
-```sh
-scalens doctor
-scalens models status
-scalens-v2 brief lint brief.md
 ```
 
 ---
 
 ## Licensing (All Quiet Latch Repositories)
 
-- **Source-Available Non-Commercial License (No Code Reuse):** Free to read, compile, and run locally for personal, educational, evaluation, and non-commercial research use.
+- **Source-Available Non-Commercial License (No Code Reuse):** Free to read, compile, and run locally for personal, educational, evaluation, beta testing, and non-commercial research use.
 - **No code reuse or redistribution:** Copying, extracting, or embedding source code into other projects or derivative works is prohibited.
 - **Paid Commercial License Required:** Companies, commercial teams, freelancers doing paid client work, and internal business workflows require a commercial license to fund ongoing development.
-- Draft terms: `github-kit/LICENSE-NONCOMMERCIAL.md`.
+- Full text: `github-kit/LICENSE-NONCOMMERCIAL.md`.
