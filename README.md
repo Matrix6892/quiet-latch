@@ -1,27 +1,26 @@
 # Quiet Latch
 
-> Local-first Rust tools that make working with AI calm, safe, and repeatable.
+Local tools for coding with AI. Pick the problem in front of you.
 
-- **Website:** https://matrix6892.github.io/quiet-latch/ ([Russian version](https://matrix6892.github.io/quiet-latch/ru.html))
-- **LLM Reference:** [`llms.txt`](https://matrix6892.github.io/quiet-latch/llms.txt) · [`llms-full.txt`](https://matrix6892.github.io/quiet-latch/llms-full.txt)
+| I want to… | Start with | Try it |
+| --- | --- | --- |
+| Share the failure in a build log while masking detected secrets | [Broxy 0.2.7](https://github.com/Matrix6892/broxy) | [See what leaves the machine](https://matrix6892.github.io/quiet-latch/broxy.html#try) |
+| Find out whether a new Rust test catches the original bug | [Fplint 0.9.1](https://github.com/Matrix6892/fplint) | [Choose a test case](https://matrix6892.github.io/quiet-latch/fplint.html#try) |
+| Run two Rust builds in one Linux checkout without sharing a target directory | [RAMshift 0.1.0-rc.5](https://github.com/Matrix6892/ramshift) | [Compare build modes](https://matrix6892.github.io/quiet-latch/ramshift.html#try) |
+| Give an assistant a clearer brief or resume an interrupted task | [Six agent skills](skills/README.md) | [Compare examples](https://matrix6892.github.io/quiet-latch/skills.html#try) |
 
-## Instruments
+## One bug, two passing tests
 
-| Instrument | Version | Repository | Core Benefit |
-| --- | --- | --- | --- |
-| **Broxy** | `0.2.7` | [Matrix6892/broxy](https://github.com/Matrix6892/broxy) | Talk to AI completely relaxed — detected API keys, passwords, and private IPs stay on your desk while safe addresses return locally in the reply, paired with Bash AST & Git leak guards and RAM-bounded log compression. |
-| **Fplint** | `0.9.1` | [Matrix6892/fplint](https://github.com/Matrix6892/fplint) | Zero-dependency Rust counterfactual patch reviewer (`fplint review HEAD`), source-level call/effect graph, compiler-enforced pure-crate boundaries, and ~160-token repair packets for token-by-token AI coding agents. |
+A discount starts at 10 items. After a fix, tests for both 10 and 12 pass. The old code already gave a discount at 12. Only the test at 10 catches the mistake. [Fplint can replay the tests on both versions](https://github.com/Matrix6892/fplint#two-green-patches).
 
-Quiet Latch is intentionally an open shelf: future local Rust utilities will join under the same calm design, shared license, and `llms.txt` contract.
+## Ask your assistant
 
-## Let Your LLM Guide You
+> Read https://matrix6892.github.io/quiet-latch/llms.txt. Ask where I lost time on my last change. Suggest one tool, describe its limits and tell me how to check the result before running anything.
 
-Point ChatGPT, Claude, Cursor, or Codex at `llms.txt` / `llms-full.txt` and paste:
+[Website](https://matrix6892.github.io/quiet-latch/) · [Russian edition](https://matrix6892.github.io/quiet-latch/ru.html) · [Short guide](llms.txt) · [Full reference](llms-full.txt)
 
-```text
-Read Quiet Latch's llms.txt / llms-full.txt and explain in plain words which tool — Broxy or Fplint — helps me first. Ask one short question about my workflow and walk me through trying it safely locally.
-```
+## Licenses
 
-## Licensing
+The site and software use the [Quiet Latch Source-Available Non-Commercial License (No Code Reuse)](LICENSE). You may read the source and build and run unmodified copies for non-commercial use. Code reuse and redistribution are prohibited. Commercial use requires a paid license.
 
-Source-available under the [**Quiet Latch Source-Available Non-Commercial License (No Code Reuse)**](LICENSE). Free to read, compile, and run locally for non-commercial use; no code reuse or redistribution; commercial use requires a paid commercial license.
+The text and examples under [skills/](skills/) are separately licensed under [CC BY 4.0](skills/LICENSE.md). You may share and adapt them with attribution, including for commercial use.

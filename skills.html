@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent skills · Give your agent a better brief. · Quiet Latch</title>
+<meta name="description" content="Pick the moment you need help with. Each of these six instructions shows your assistant what to look for and what to bring back.">
+<link rel="canonical" href="https://matrix6892.github.io/quiet-latch/skills.html">
+<link rel="alternate" hreflang="en" href="https://matrix6892.github.io/quiet-latch/skills.html">
+<link rel="alternate" hreflang="ru" href="https://matrix6892.github.io/quiet-latch/skills-ru.html">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body style="--accent:#bd7a00">
+<header class="frame">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<nav aria-label="Main">
+<a href="broxy.html">Broxy</a>
+<a href="fplint.html">Fplint</a>
+<a href="ramshift.html">RAMshift</a>
+<a href="skills.html" aria-current="page">Agent skills</a>
+<a class="repo" href="https://github.com/Matrix6892/quiet-latch/tree/main/skills">GitHub</a>
+<a class="switch" href="skills-ru.html" hreflang="ru" lang="ru">RU</a>
+</nav>
+</header>
+<main class="frame">
+<section class="hero">
+<div>
+<div class="meta"><i class="signal"></i>Agent skills &nbsp; CC BY 4.0</div>
+<h1>Give your agent a better brief.</h1>
+<p class="lead">Pick the moment you need help with. Each of these six instructions shows your assistant what to look for and what to bring back.</p>
+<div class="actions"><a class="button primary" href="#try">See all six <span aria-hidden="true">↓</span></a><a href="#install">How to use them</a></div>
+</div>
+<img src="assets/skills.svg" alt="" width="484" height="285">
+</section>
+<section id="try" class="split"><div><h2>Pick a task</h2><p class="lead">Open a skill to see an example. Each pair is fictional.</p></div><div class="example"><details id="sharpen">
+<summary><b>sharpen</b><span>Turn a vague request into a testable brief</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Before</div><p>Make search better.</p></div><div class="pane"><div class="meta">After</div><p>Replay the failed queries. Compare the first useful result before and after the change. Flag searches that got worse.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/sharpen/SKILL.md">Read the full instruction</a></div>
+</details>
+<details id="ambitious">
+<summary><b>ambitious</b><span>Find a bigger gain worth testing</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Before</div><p>Make the import progress bar clearer.</p></div><div class="pane"><div class="meta">After</div><p>Could people start reviewing the first rows while the rest load? Measure time to the first useful edit and check what happens if the import fails.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/ambitious/SKILL.md">Read the full instruction</a></div>
+</details>
+<details id="plain">
+<summary><b>plain</b><span>Explain what changes for the reader</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Before</div><p>The export hit the row limit.</p></div><div class="pane"><div class="meta">After</div><p>The file stops at row 500. Export the remaining rows in a second file before you send the report.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/plain/SKILL.md">Read the full instruction</a></div>
+</details>
+<details id="catch-up">
+<summary><b>catch-up</b><span>Resume a task without repeating work</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Before</div><p>The fix is nearly ready.</p></div><div class="pane"><div class="meta">After</div><p>The patch is on the branch. Unit tests passed. The migration still needs a trial on a copy of the data. Start there.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/catch-up/SKILL.md">Read the full instruction</a></div>
+</details>
+<details id="fix-class">
+<summary><b>fix-class</b><span>Stop the same bug coming back</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Before</div><p>Disable the order button after a click.</p></div><div class="pane"><div class="meta">After</div><p>Replay the same order twice, including a retry after a timeout. Enforce one order per request ID and keep that test.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/fix-class/SKILL.md">Read the full instruction</a></div>
+</details>
+<details id="reflect">
+<summary><b>reflect</b><span>Turn repeated corrections into a better workflow</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Before</div><p>I keep reminding the agent about broken links.</p></div><div class="pane"><div class="meta">After</div><p>Three reviews caught missing links after handoff. Check local links before each handoff and remove the duplicate reminders once the check works.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/reflect/SKILL.md">Read the full instruction</a></div>
+</details></div></section>
+<section class="split">
+<h2>Try one instruction</h2>
+<div><details id="install">
+<summary>How to use a skill</summary>
+<div class="inside"><p>Open the English instruction on GitHub. Read it, then give the text to your assistant together with your task. If your client supports SKILL.md files, load the folder for the skill you want.</p><p>For example, give sharpen this request along with the instruction.</p><pre data-copy><code>Rewrite my brief to improve search. Name the evidence we need and how to compare results. Leave files unchanged.</code></pre><a href="https://github.com/Matrix6892/quiet-latch/tree/main/skills">Browse all six files</a></div>
+</details><p>The files contain text only. They grant no new permissions. Share only material your assistant is allowed to read.</p></div>
+</section><section class="split">
+<h2>Make them yours</h2>
+<div><p>Copy, translate or adapt the skill texts, including for commercial work. Credit Matrix6892, link to CC BY 4.0 and describe any changes. The software has a separate license.</p><div class="actions"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/LICENSE.md">Example credit</a></div></div>
+</section>
+</main>
+<footer class="frame">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<a href="index.html#tools">All tools</a>
+<a href="index.html#licensing">Licenses</a>
+<a href="llms.txt">llms.txt</a>
+<a href="llms-full.txt">llms-full.txt</a>
+<a href="https://github.com/Matrix6892/quiet-latch/tree/main/skills">GitHub</a>
+</footer>
+</body>
+</html>

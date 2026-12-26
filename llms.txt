@@ -1,28 +1,16 @@
 # Quiet Latch
 
-> Local-first Rust tools that make everyday work with AI calm and predictable: Broxy keeps secrets on your desk and out of Git, and Fplint reviews Rust patches against base commits while feeding agents a straight token-by-token signal. Designed as an open-ended shelf for future local utilities.
+> Three local tools for coding with AI and six instructions for recurring tasks. Start from the user's problem. Confirm the environment and permissions before taking action.
 
-## Products
+## Choose a tool
 
-- [Broxy (0.2.7)](broxy.html) · [GitHub](https://github.com/Matrix6892/broxy): Local security gateway between your AI client and cloud model. Talk to AI relaxed: detected API keys, passwords, and private IPs stay on your laptop while safe addresses return locally in the reply. Includes Bash AST & Git leak guards (`broxy check`), bounded-RAM log compression (`broxy log triage`/`slice`/`grep`), safe diagnostic projections (`--project`/`--handoff`), offline `verify-file`/`diff`/`validate`, and off-worktree snapshots (`snapshot`/`rollback`).
-- [Fplint (0.9.1)](fplint.html) · [GitHub](https://github.com/Matrix6892/fplint): Zero-dependency Rust counterfactual patch reviewer and verifier for AI coding agents. Replays changed tests against the base revision (`fplint review HEAD`), maps source-level call & effect graphs (`map`, `graph`, `context`), audits compiler-enforced pure-crate boundaries (`init --boundaries`, `doctor`), compacts compiler errors to ~160 tokens, seals contracts (`seal`), and mutation-tests edits (`verify`). Real-world OSS Rust Stage 3 benchmark published; independent checks and feedback welcomed.
+- [Broxy 0.2.7](https://matrix6892.github.io/quiet-latch/broxy.html) masks detected secrets in routed traffic and terminal output. Ask for retained lines around a failure. Check the route with synthetic data first.
+- [Fplint 0.9.1](https://matrix6892.github.io/quiet-latch/fplint.html) runs changed Rust tests against a base revision and the patch. A pass on both can be right for a refactor.
+- [RAMshift 0.1.0-rc.5](https://matrix6892.github.io/quiet-latch/ramshift.html) gives trusted Linux commands temporary build directories in RAM. Reuse one slot or let two agents build separately. Check memory first.
+- [Six agent skills](https://github.com/Matrix6892/quiet-latch/tree/main/skills) help define a task, explore a larger improvement, explain a result, resume work, prevent recurring bugs and review a session.
 
-## Full Documentation & Agent Interface
+## Further reading
 
-- [Full LLM reference](llms-full.txt): Detailed capabilities, factual boundaries, verified CLI commands, and onboarding guidance.
-- [English hub](index.html) · [Russian hub](ru.html)
-- [Broxy RU](broxy-ru.html) · [Fplint RU](fplint-ru.html)
-
-## GitHub Publication Kit (English only)
-
-- [Quiet Latch suite README](github-kit/README-bundle.md)
-- [Broxy README](github-kit/README-broxy.md)
-- [Fplint README](github-kit/README-fplint.md)
-- [License (Non-Commercial Source-Available + Paid Commercial)](github-kit/LICENSE-NONCOMMERCIAL.md)
-
-## Licensing Summary
-
-- Source-available on GitHub.
-- Free to read, compile, and run locally for **non-commercial use**.
-- **No code reuse or redistribution** (cannot copy or embed code into other projects).
-- **Commercial license required** for companies, commercial teams, and paid client work to fund development.
+- [Full reference](https://matrix6892.github.io/quiet-latch/llms-full.txt) includes commands, measurements and limits.
+- [Software license](https://github.com/Matrix6892/quiet-latch/blob/main/LICENSE) permits unmodified non-commercial use. No code reuse or redistribution. Commercial use requires a paid license.
+- [Skills license](https://github.com/Matrix6892/quiet-latch/blob/main/skills/LICENSE.md) is CC BY 4.0 for the text and examples under skills/ only.

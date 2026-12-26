@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAMshift · Два агента. Две папки для сборки. · Quiet Latch</title>
+<meta name="description" content="Пока один агент проверяет код, второй запускает тесты Rust в том же проекте. RAMshift проверит запас памяти и выделит каждой сборке папку в оперативной памяти. Нужен Linux.">
+<link rel="canonical" href="https://matrix6892.github.io/quiet-latch/ramshift-ru.html">
+<link rel="alternate" hreflang="en" href="https://matrix6892.github.io/quiet-latch/ramshift.html">
+<link rel="alternate" hreflang="ru" href="https://matrix6892.github.io/quiet-latch/ramshift-ru.html">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body style="--accent:#3655a3">
+<header class="frame">
+<a class="brand" href="ru.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<nav aria-label="Главное меню">
+<a href="broxy-ru.html">Broxy</a>
+<a href="fplint-ru.html">Fplint</a>
+<a href="ramshift-ru.html" aria-current="page">RAMshift</a>
+<a href="skills-ru.html">Навыки для ИИ</a>
+<a class="repo" href="https://github.com/Matrix6892/ramshift">GitHub</a>
+<a class="switch" href="ramshift.html" hreflang="en" lang="en">EN</a>
+</nav>
+</header>
+<main class="frame">
+<section class="hero">
+<div>
+<div class="meta"><i class="signal"></i>RAMshift &nbsp; 0.1.0-rc.5</div>
+<h1>Два агента. Две папки для сборки.</h1>
+<p class="lead">Пока один агент проверяет код, второй запускает тесты Rust в том же проекте. RAMshift проверит запас памяти и выделит каждой сборке папку в оперативной памяти. Нужен Linux.</p>
+<div class="actions"><a class="button primary" href="#try">Сравнить режимы <span aria-hidden="true">↓</span></a><a href="#install">Как запустить</a></div>
+</div>
+<img src="assets/ramshift.svg" alt="" width="484" height="285">
+</section>
+<details class="rig" id="try" data-demo>
+<summary>Сколько папок нужно?</summary>
+<p>Выберите ситуацию. В примере оба агента работают с одной копией проекта на Linux. Стенд не проверяет ваш компьютер и не запускает сборку.</p>
+<div class="results">
+<section data-choice="После правки" data-flow="reuse">
+<div class="readout" aria-hidden="true"><span>Первый запуск</span><span class="track"><i></i><i></i></span><span>Повтор</span></div>
+<div class="pair">
+<div class="pane"><small>Первый запуск</small><strong>Один слот</strong><p>Cargo собирает зависимости и сохраняет результат.</p></div>
+<div class="pane"><small>После правки</small><strong>Тот же слот</strong><p>Cargo может заново использовать то, что не менялось.</p></div>
+</div>
+<p class="outcome">Слот хранит результаты сборки в памяти между запусками и занимает место до очистки.</p>
+
+</section>
+<section data-choice="Два агента" data-flow="split">
+<div class="readout" aria-hidden="true"><span>Один проект</span><span class="track"><i></i><i></i></span><span>Два слота</span></div>
+<div class="pair">
+<div class="pane"><small>Агент А</small><strong>Проверяет код</strong><p>Пишет результаты в свою папку.</p></div>
+<div class="pane"><small>Агент Б</small><strong>Запускает тесты</strong><p>Получает вторую папку для сборки.</p></div>
+</div>
+<p class="outcome">Каждому слоту нужны память и первая сборка. Исходники, процессор и порты остаются общими. Третья задача может получить отказ.</p>
+
+</section>
+<section data-choice="Мало памяти" data-flow="stop">
+<div class="readout" aria-hidden="true"><span>До запуска</span><span class="track"><i></i><i></i></span><span>Отказ</span></div>
+<div class="pair">
+<div class="pane"><small>Нужно дополнительно</small><strong>512 МиБ</strong><p>Пример оценки для одной задачи.</p></div>
+<div class="pane"><small>Доступно для роста</small><strong>300 МиБ</strong><p>Команда не запустится.</p></div>
+</div>
+<p class="outcome">Проверка показывает состояние на момент запуска. Она не резервирует память и не ограничивает дальнейший расход.</p>
+
+</section>
+</div>
+</details><section class="split" id="how">
+<h2>За счёт чего быстрее повторный запуск?</h2>
+<div><p>Медианное время тестов самого RAMshift после правки. В каждом режиме было пять правок на Linux с RC4. Все три запуска использовали оперативную память и одинаковые настройки компилятора. Первую сборку не учитывали.</p><div class="graph"><div class="bar" style="--length:100%"><span>Пустая папка</span><b>21,36 с</b></div>
+<div class="bar" style="--length:16.02%"><span>Повторный запуск в слоте RAMshift</span><b>3,42 с</b></div>
+<div class="bar" style="--length:16.90%"><span>Обычный Cargo с готовым кэшем</span><b>3,61 с</b></div></div><p>Основную экономию дало повторное использование зависимостей. Обычный Cargo с готовым кэшем показал близкое время. Преимущество перед диском здесь не измеряли.</p><div class="actions"><a href="https://github.com/Matrix6892/ramshift/blob/main/docs/releases/edits.json">Данные пяти прогонов</a></div></div>
+</section><section class="split" id="details">
+<h2>На своём компьютере</h2>
+<div><details id="install">
+<summary>Проверить запас памяти перед тестами</summary>
+<div class="inside"><p>Для установки откройте каталог исходников RAMshift на Linux. Нужны актуальная стабильная версия Rust и tmpfs с разрешением на запись и запуск. Для пула нужен Cargo 1.91 или новее.</p><pre data-copy><code>cargo install --locked --path .</code></pre><p>В своём проекте оцените запас памяти по примеру ниже. Важные результаты храните вне пула. При перезагрузке он может очиститься.</p><a href="https://github.com/Matrix6892/ramshift">Скачать и прочитать руководство</a></div>
+</details>
+<details>
+<summary>Один слот или два агента</summary>
+<div class="inside"><p>В проекте с файлом блокировки зависимостей замените 512 МиБ из примера своей оценкой в байтах.</p><pre data-copy><code>ramshift doctor --fast --reserve-bytes 536870912 &amp;&amp;
+ramshift run --reserve-bytes 536870912 --pool=1 -- cargo test --locked</code></pre><p>Для двух агентов предусмотрите память под обе сборки. Дайте каждому по одной команде в одной рабочей копии.</p><pre data-copy><code>ramshift run --pool=2 -- cargo check
+ramshift run --pool=2 -- cargo test</code></pre><p>По умолчанию прямой запуск меняет настройки отладки и инкрементальной сборки. Флаг --full-debug сохранит их. Команда ramshift prune покажет, что можно очистить.</p><a href="https://github.com/Matrix6892/ramshift/blob/main/USAGE.md">Хранение и очистка</a></div>
+</details>
+<details>
+<summary>Что изменилось в RC5?</summary>
+<div class="inside"><p>В 100 парах одновременных запусков все 200 коротких команд вернули ожидаемый код. Проверяли только выдачу слотов. При занятом слоте или долгом выделении места реальная сборка всё ещё может получить отказ.</p><a href="https://github.com/Matrix6892/ramshift/blob/main/docs/releases/starts.json">Замеры запусков</a></div>
+</details></div>
+</section><section class="split">
+<h2>Условия использования</h2>
+<div><p>Код можно изучать, программу собирать и запускать без изменений для некоммерческих задач. Переиспользовать код и распространять программу нельзя. Для коммерческой работы нужна платная лицензия.</p><div class="actions"><a href="https://github.com/Matrix6892/ramshift/blob/main/LICENSE">Текст лицензии</a><a href="https://github.com/Matrix6892/quiet-latch/issues">Связаться с автором</a></div></div>
+</section>
+</main>
+<footer class="frame">
+<a class="brand" href="ru.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<a href="ru.html#tools">Все инструменты</a>
+<a href="ru.html#licensing">Лицензии</a>
+<a href="llms.txt">llms.txt</a>
+<a href="llms-full.txt">llms-full.txt</a>
+<a href="https://github.com/Matrix6892/ramshift">GitHub</a>
+</footer>
+</body>
+</html>

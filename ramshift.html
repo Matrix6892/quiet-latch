@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAMshift · Two agents. Two build directories. · Quiet Latch</title>
+<meta name="description" content="Run Rust tests while another agent checks the same project. RAMshift checks available memory first and gives each job its own space in RAM on Linux.">
+<link rel="canonical" href="https://matrix6892.github.io/quiet-latch/ramshift.html">
+<link rel="alternate" hreflang="en" href="https://matrix6892.github.io/quiet-latch/ramshift.html">
+<link rel="alternate" hreflang="ru" href="https://matrix6892.github.io/quiet-latch/ramshift-ru.html">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body style="--accent:#3655a3">
+<header class="frame">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<nav aria-label="Main">
+<a href="broxy.html">Broxy</a>
+<a href="fplint.html">Fplint</a>
+<a href="ramshift.html" aria-current="page">RAMshift</a>
+<a href="skills.html">Agent skills</a>
+<a class="repo" href="https://github.com/Matrix6892/ramshift">GitHub</a>
+<a class="switch" href="ramshift-ru.html" hreflang="ru" lang="ru">RU</a>
+</nav>
+</header>
+<main class="frame">
+<section class="hero">
+<div>
+<div class="meta"><i class="signal"></i>RAMshift &nbsp; 0.1.0-rc.5</div>
+<h1>Two agents. Two build directories.</h1>
+<p class="lead">Run Rust tests while another agent checks the same project. RAMshift checks available memory first and gives each job its own space in RAM on Linux.</p>
+<div class="actions"><a class="button primary" href="#try">Try two builds <span aria-hidden="true">↓</span></a><a href="#install">Get started</a></div>
+</div>
+<img src="assets/ramshift.svg" alt="" width="484" height="285">
+</section>
+<details class="rig" id="try" data-demo>
+<summary>How many build directories?</summary>
+<p>Pick a situation. This example assumes a Linux machine and a shared checkout. It does not read your memory or run a build.</p>
+<div class="results">
+<section data-choice="After an edit" data-flow="reuse">
+<div class="readout" aria-hidden="true"><span>First run</span><span class="track"><i></i><i></i></span><span>Next run</span></div>
+<div class="pair">
+<div class="pane"><small>First run</small><strong>One slot</strong><p>Cargo builds the dependencies and keeps the output.</p></div>
+<div class="pane"><small>After an edit</small><strong>Same slot</strong><p>Cargo can reuse what has not changed.</p></div>
+</div>
+<p class="outcome">A slot is a build directory that stays in memory between runs. It takes space until cleared.</p>
+
+</section>
+<section data-choice="Two agents" data-flow="split">
+<div class="readout" aria-hidden="true"><span>One checkout</span><span class="track"><i></i><i></i></span><span>Two slots</span></div>
+<div class="pair">
+<div class="pane"><small>Agent A</small><strong>Checks the code</strong><p>Its build files go into one slot.</p></div>
+<div class="pane"><small>Agent B</small><strong>Runs the tests</strong><p>A second slot keeps these files separate.</p></div>
+</div>
+<p class="outcome">Both slots need memory and their own first build. The agents share the sources, CPU and ports. A third job can be refused.</p>
+
+</section>
+<section data-choice="Low memory" data-flow="stop">
+<div class="readout" aria-hidden="true"><span>Before launch</span><span class="track"><i></i><i></i></span><span>Stop</span></div>
+<div class="pair">
+<div class="pane"><small>Requested</small><strong>512 MiB</strong><p>An example estimate for one job.</p></div>
+<div class="pane"><small>Available for growth</small><strong>300 MiB</strong><p>The command does not start.</p></div>
+</div>
+<p class="outcome">The check is a snapshot. A successful check sets no hard limit and reserves no memory.</p>
+
+</section>
+</div>
+</details><section class="split" id="how">
+<h2>What made the next run faster?</h2>
+<div><p>Median time to run RAMshift’s own tests after an edit. Five edits per mode on Linux with RC4. All three used memory-backed storage and the same compiler settings. Initial builds are excluded.</p><div class="graph"><div class="bar" style="--length:100%"><span>Fresh build directory</span><b>21.36 s</b></div>
+<div class="bar" style="--length:16.02%"><span>Reused RAMshift slot</span><b>3.42 s</b></div>
+<div class="bar" style="--length:16.90%"><span>Warm Cargo target</span><b>3.61 s</b></div></div><p>Keeping compiled dependencies saved most of the time. A warm Cargo target was already close. This experiment did not measure a speedup over disk.</p><div class="actions"><a href="https://github.com/Matrix6892/ramshift/blob/main/docs/releases/edits.json">All five rounds</a></div></div>
+</section><section class="split" id="details">
+<h2>Try it locally</h2>
+<div><details id="install">
+<summary>Check capacity before running tests</summary>
+<div class="inside"><p>Install in the RAMshift checkout on Linux with a current stable Rust toolchain and writable, executable tmpfs. For pooled builds use Cargo 1.91 or newer.</p><pre data-copy><code>cargo install --locked --path .</code></pre><p>In your Rust project, use the next section to estimate the space needed. Keep important outputs outside the pool. A reboot can clear it.</p><a href="https://github.com/Matrix6892/ramshift">Download and guide</a></div>
+</details>
+<details>
+<summary>One warm slot or two agents</summary>
+<div class="inside"><p>For a project with a lockfile, replace the example allowance of 512 MiB with your own estimate in bytes.</p><pre data-copy><code>ramshift doctor --fast --reserve-bytes 536870912 &amp;&amp;
+ramshift run --reserve-bytes 536870912 --pool=1 -- cargo test --locked</code></pre><p>For two agents allow enough memory for both builds. Give one command to each agent in the same checkout.</p><pre data-copy><code>ramshift run --pool=2 -- cargo check
+ramshift run --pool=2 -- cargo test</code></pre><p>Direct runs change debug and incremental settings by default. Use --full-debug to preserve them. Preview cleanup with ramshift prune.</p><a href="https://github.com/Matrix6892/ramshift/blob/main/USAGE.md">Storage and cleanup</a></div>
+</details>
+<details>
+<summary>What changed in RC5?</summary>
+<div class="inside"><p>In 100 pairs of simultaneous starts, all 200 short probes returned their expected status. This tested slot allocation only. A busy slot or a slow allocation can still block a real build.</p><a href="https://github.com/Matrix6892/ramshift/blob/main/docs/releases/starts.json">Launch measurements</a></div>
+</details></div>
+</section><section class="split">
+<h2>Terms of use</h2>
+<div><p>You can read the source and run unmodified builds for non-commercial use. Code reuse and redistribution are prohibited. Commercial work requires a paid license.</p><div class="actions"><a href="https://github.com/Matrix6892/ramshift/blob/main/LICENSE">Read the license</a><a href="https://github.com/Matrix6892/quiet-latch/issues">Contact the author</a></div></div>
+</section>
+</main>
+<footer class="frame">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<a href="index.html#tools">All tools</a>
+<a href="index.html#licensing">Licenses</a>
+<a href="llms.txt">llms.txt</a>
+<a href="llms-full.txt">llms-full.txt</a>
+<a href="https://github.com/Matrix6892/ramshift">GitHub</a>
+</footer>
+</body>
+</html>
