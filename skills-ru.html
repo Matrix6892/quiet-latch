@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Навыки для ИИ · Как точнее поставить задачу ИИ · Quiet Latch</title>
+<meta name="description" content="Выберите, на каком шаге нужна помощь. В каждой из шести инструкций указано, что агенту проверить и с каким результатом вернуться.">
+<link rel="canonical" href="https://matrix6892.github.io/quiet-latch/skills-ru.html">
+<link rel="alternate" hreflang="en" href="https://matrix6892.github.io/quiet-latch/skills.html">
+<link rel="alternate" hreflang="ru" href="https://matrix6892.github.io/quiet-latch/skills-ru.html">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body style="--accent:#bd7a00">
+<header class="frame">
+<a class="brand" href="ru.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<nav aria-label="Главное меню">
+<a href="broxy-ru.html">Broxy</a>
+<a href="fplint-ru.html">Fplint</a>
+<a href="ramshift-ru.html">RAMshift</a>
+<a href="skills-ru.html" aria-current="page">Навыки для ИИ</a>
+<a class="repo" href="https://github.com/Matrix6892/quiet-latch/tree/main/skills">GitHub</a>
+<a class="switch" href="skills.html" hreflang="en" lang="en">EN</a>
+</nav>
+</header>
+<main class="frame">
+<section class="hero">
+<div>
+<div class="meta"><i class="signal"></i>Навыки для ИИ &nbsp; CC BY 4.0</div>
+<h1>Как точнее поставить задачу ИИ</h1>
+<p class="lead">Выберите, на каком шаге нужна помощь. В каждой из шести инструкций указано, что агенту проверить и с каким результатом вернуться.</p>
+<div class="actions"><a class="button primary" href="#try">Все шесть примеров <span aria-hidden="true">↓</span></a><a href="#install">Как применять</a></div>
+</div>
+<img src="assets/skills.svg" alt="" width="484" height="285">
+</section>
+<section id="try" class="split"><div><h2>Выберите задачу</h2><p class="lead">Откройте навык, чтобы сравнить два варианта. Все примеры вымышлены.</p></div><div class="example"><details id="sharpen">
+<summary><b>sharpen</b><span>Уточнить задачу</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Было</div><p>Улучши поиск.</p></div><div class="pane"><div class="meta">Стало</div><p>Повтори запросы, на которых поиск подвёл. Сравни, на каком месте первый полезный ответ до и после правки. Покажи, где стало хуже.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/sharpen/SKILL.md">Прочитать инструкцию на английском</a></div>
+</details>
+<details id="ambitious">
+<summary><b>ambitious</b><span>Найти цель сильнее</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Было</div><p>Сделай индикатор загрузки понятнее.</p></div><div class="pane"><div class="meta">Стало</div><p>Можно ли начать проверку первых строк, пока грузятся остальные? Замерь время до первой полезной правки. Проверь, что с ней будет при сбое импорта.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/ambitious/SKILL.md">Прочитать инструкцию на английском</a></div>
+</details>
+<details id="plain">
+<summary><b>plain</b><span>Объяснить последствия</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Было</div><p>При экспорте превышен лимит строк.</p></div><div class="pane"><div class="meta">Стало</div><p>В файл попали только первые 500 строк. Прежде чем отправлять отчёт, выгрузите остальные строки в отдельный файл.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/plain/SKILL.md">Прочитать инструкцию на английском</a></div>
+</details>
+<details id="catch-up">
+<summary><b>catch-up</b><span>Вернуться к задаче</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Было</div><p>Почти готово.</p></div><div class="pane"><div class="meta">Стало</div><p>Правка в ветке, модульные тесты прошли. Миграцию ещё не пробовали на копии данных. Начните с неё.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/catch-up/SKILL.md">Прочитать инструкцию на английском</a></div>
+</details>
+<details id="fix-class">
+<summary><b>fix-class</b><span>Устранить причину повторных сбоев</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Было</div><p>Отключи кнопку после заказа.</p></div><div class="pane"><div class="meta">Стало</div><p>Повтори заказ с тем же идентификатором, в том числе после таймаута. Проверь, что система создаёт один заказ. Закрепи это условие в коде и тесте.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/fix-class/SKILL.md">Прочитать инструкцию на английском</a></div>
+</details>
+<details id="reflect">
+<summary><b>reflect</b><span>Разобрать повторные ошибки</span></summary>
+<div class="inside"><div class="pair"><div class="pane"><div class="meta">Было</div><p>Я постоянно напоминаю агенту про ссылки.</p></div><div class="pane"><div class="meta">Стало</div><p>В трёх отчётах нашли битые ссылки уже после сдачи. Проверяйте ссылки перед сдачей. Когда проверка заработает, уберите повторяющиеся напоминания.</p></div></div><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/reflect/SKILL.md">Прочитать инструкцию на английском</a></div>
+</details></div></section>
+<section class="split">
+<h2>Попробуйте один навык</h2>
+<div><details id="install">
+<summary>Как применить навык</summary>
+<div class="inside"><p>Откройте на GitHub английскую инструкцию, прочитайте и передайте помощнику вместе с задачей. Если клиент поддерживает SKILL.md, подключите папку нужного навыка.</p><p>Например, вместе с инструкцией sharpen передайте такой запрос.</p><pre data-copy><code>Уточни задачу «Улучшить поиск». Какие данные нужны и как сравнить результат? Ответь по-русски. Файлы не меняй.</code></pre><a href="https://github.com/Matrix6892/quiet-latch/tree/main/skills">Все шесть файлов</a></div>
+</details><p>В файлах только текст. Они не дают новых прав. Передавайте помощнику только то, что ему можно читать.</p></div>
+</section><section class="split">
+<h2>Адаптируйте под себя</h2>
+<div><p>Тексты навыков можно копировать, переводить и менять, в том числе для коммерческой работы. Укажите Matrix6892, ссылку на CC BY 4.0 и свои изменения. Для программ действует другая лицензия.</p><div class="actions"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><a href="https://github.com/Matrix6892/quiet-latch/blob/main/skills/LICENSE.md">Пример подписи</a></div></div>
+</section>
+</main>
+<footer class="frame">
+<a class="brand" href="ru.html"><span class="mark" aria-hidden="true"></span>Quiet Latch</a>
+<a href="ru.html#tools">Все инструменты</a>
+<a href="ru.html#licensing">Лицензии</a>
+<a href="llms.txt">llms.txt</a>
+<a href="llms-full.txt">llms-full.txt</a>
+<a href="https://github.com/Matrix6892/quiet-latch/tree/main/skills">GitHub</a>
+</footer>
+</body>
+</html>
